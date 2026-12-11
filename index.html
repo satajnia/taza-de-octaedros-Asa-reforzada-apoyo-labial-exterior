@@ -1,0 +1,1248 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taza Estructural Octet-Truss V2 — Asa Reforzada y Faldón Labial</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 y OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      overflow: hidden;
+      background-color: #050912;
+      color: #f8fafc;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Lienzo 3D a pantalla completa -->
+  <div id="canvas-container"></div>
+
+  <!-- Cabecera superior izquierda -->
+  <header class="fixed top-4 left-4 z-10 max-w-sm pointer-events-none">
+    <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-2xl p-4 shadow-2xl pointer-events-auto">
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">
+          Taza Octet-Truss V2
+        </h1>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30">
+          Asa 4-Cordones + Faldón Labial
+        </span>
+      </div>
+      <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+        Núcleo cilíndrico de <strong>3 pisos</strong> (32×3×13), faldón exterior liso de <strong>16 mm</strong> para apoyo labial cómodo y asa de doble celosía anclada hasta el 1.º piso interior.
+      </p>
+    </div>
+  </header>
+
+  <!-- Botón de apertura del panel en móviles -->
+  <button
+    id="toggle-ui-btn"
+    class="fixed top-4 right-4 z-20 sm:hidden bg-slate-900/90 backdrop-blur-md border border-slate-700 text-slate-100 p-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-1.5"
+  >
+    <span>Controles V2</span>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+    </svg>
+  </button>
+
+  <!-- Panel lateral colapsable de laboratorio -->
+  <aside
+    id="controls-panel"
+    class="fixed top-16 sm:top-4 right-4 z-10 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-5.5rem)] overflow-y-auto custom-scroll bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-2xl p-4 shadow-2xl transition-all duration-200 hidden sm:block"
+  >
+    <!-- Selector de Material -->
+    <div class="mb-3.5">
+      <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+        Material de Impresión 3D
+      </label>
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+        <button
+          data-mat="pla"
+          class="mat-btn py-2 px-2.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow text-center"
+        >
+          PLA (Prototipo)
+        </button>
+        <button
+          data-mat="nylon"
+          class="mat-btn py-2 px-2.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all text-center"
+        >
+          Nailon PA12
+        </button>
+      </div>
+      <p id="mat-desc" class="text-[11px] text-slate-400 mt-1.5 leading-snug">
+        Rígido (~50 MPa). Carga axial máx. ~235 kg; ablanda >55 °C. Ideal para calibración.
+      </p>
+    </div>
+
+    <!-- Altura del Faldón Labial Exterior (0 a 25 mm) -->
+    <div class="mb-3.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+      <div class="flex justify-between items-center mb-1.5">
+        <label for="skirt-slider" class="text-xs font-semibold text-slate-200">
+          Faldón Labial Exterior
+        </label>
+        <span id="skirt-value" class="text-xs font-mono font-bold text-emerald-400">16 mm (1.6 cm)</span>
+      </div>
+      <input
+        id="skirt-slider"
+        type="range"
+        min="0"
+        max="25"
+        step="1"
+        value="16"
+        class="w-full"
+      />
+      <p class="text-[11px] text-slate-400 mt-1">
+        Banda lisa con chaflán inferior suave donde apoya el labio exterior al beber.
+      </p>
+    </div>
+
+    <!-- Ensayo de Carga Vertical y Tracción en Asa -->
+    <div class="mb-3.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800 space-y-3">
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label for="axial-slider" class="text-xs font-semibold text-slate-200">
+            Compresión Vertical (Tapa)
+          </label>
+          <span id="axial-value" class="text-xs font-mono font-bold text-sky-400">0 kg</span>
+        </div>
+        <input id="axial-slider" type="range" min="0" max="360" step="5" value="0" class="w-full" />
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label for="handle-load-slider" class="text-xs font-semibold text-slate-200">
+            Tracción Asa Reforzada
+          </label>
+          <span id="handle-load-value" class="text-xs font-mono font-bold text-amber-400">0 kg</span>
+        </div>
+        <input id="handle-load-slider" type="range" min="0" max="150" step="5" value="0" class="w-full" />
+      </div>
+
+      <!-- Barra de escala térmica -->
+      <div>
+        <div class="h-1.5 w-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 via-yellow-400 to-rose-500"></div>
+        <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+          <span>Reposo</span>
+          <span>50% Elástico</span>
+          <span>Límite</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-axial="0" data-handle="0" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Reposo
+        </button>
+        <button data-axial="90" data-handle="35" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">
+          Uso Severo
+        </button>
+        <button data-axial="280" data-handle="115" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">
+          Test Límite
+        </button>
+      </div>
+    </div>
+
+    <!-- Corte Transversal (Cross-Section) -->
+    <div class="mb-3.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+      <div class="flex justify-between items-center mb-1.5">
+        <label for="clip-slider" class="text-xs font-semibold text-slate-200">
+          Corte Transversal (Sección)
+        </label>
+        <span id="clip-value" class="text-xs font-mono font-semibold text-amber-400">Completa</span>
+      </div>
+      <input id="clip-slider" type="range" min="0" max="100" value="0" class="w-full" />
+      <p class="text-[11px] text-slate-400 mt-1">
+        Inspecciona el anclaje del asa hasta el 1.º piso interior y el faldón labial.
+      </p>
+    </div>
+
+    <!-- Visibilidad de Subconjuntos -->
+    <div class="mb-3.5 space-y-1.5">
+      <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+        Subconjuntos Estructurales
+      </span>
+      <label class="flex items-center justify-between p-2 rounded-xl bg-slate-800/40 hover:bg-slate-800/70 cursor-pointer transition">
+        <span class="text-xs font-medium text-slate-200">Vaso interior + Labio + Faldón</span>
+        <input id="toggle-liner" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
+      </label>
+      <label class="flex items-center justify-between p-2 rounded-xl bg-slate-800/40 hover:bg-slate-800/70 cursor-pointer transition">
+        <span class="text-xs font-medium text-slate-200">Núcleo Octet-Truss (3 pisos)</span>
+        <input id="toggle-lattice" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
+      </label>
+      <label class="flex items-center justify-between p-2 rounded-xl bg-slate-800/40 hover:bg-slate-800/70 cursor-pointer transition">
+        <span class="text-xs font-medium text-slate-200">Asa 4-Cordones + Raíces</span>
+        <input id="toggle-handle" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
+      </label>
+    </div>
+
+    <!-- Exportación OpenSCAD V2 + Cámara -->
+    <div class="space-y-2 pt-2 border-t border-slate-800">
+      <button
+        id="download-scad-btn"
+        class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg transition flex items-center justify-center gap-2"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Descargar Código OpenSCAD V2 (.scad)</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          id="auto-rotate-btn"
+          class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition flex items-center justify-center gap-1.5"
+        >
+          <span id="rotate-indicator" class="w-2 h-2 rounded-full bg-slate-600"></span>
+          <span>Auto-rotar</span>
+        </button>
+        <button
+          id="reset-camera-btn"
+          class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+        >
+          Centrar vista
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Barra de Telemetría Inferior -->
+  <footer class="fixed bottom-4 left-4 right-4 sm:right-auto z-10 pointer-events-none">
+    <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-3 shadow-2xl pointer-events-auto">
+      <div class="grid grid-cols-4 gap-3 sm:gap-6 text-center">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Carga Axial Máx.</div>
+          <div id="stat-axial-max" class="text-xs sm:text-base font-bold text-emerald-400 font-mono">~235 kg</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Tracción Asa V2</div>
+          <div id="stat-handle-max" class="text-xs sm:text-base font-bold text-amber-400 font-mono">~95 kg</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Seguridad Global</div>
+          <div id="stat-fos" class="text-xs sm:text-base font-bold text-sky-400 font-mono">∞ (Reposo)</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Masa Estimada</div>
+          <div id="stat-mass" class="text-xs sm:text-base font-bold text-white font-mono">142 g</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Notificación flotante no intrusiva -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 border border-emerald-500/50 text-emerald-300 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300"
+  >
+    Archivo taza_octet_v2_reforzada.scad generado y descargado.
+  </div>
+
+  <script>
+    /**
+     * SIMULADOR 3D TAZA ESTRUCTURAL OCTET-TRUSS V2
+     * - Vaso interior estanco (r_int = 36 mm, altura = 96 mm, piel = 1.4 mm)
+     * - Núcleo celular Octet-Truss cilíndrico (32 columnas × 3 pisos radiales × 13 pisos verticales)
+     * - Labio superior ergonómico redondeado (toroide) + Faldón exterior liso regulable (0-25 mm)
+     *   con chaflán inferior suave.
+     * - Asa espacial de doble celosía reforzada (4 cordones principales, sección cajón triangulada
+     *   con cruces de San Andrés y cartelas profundas hasta el 1.º piso interior v = 0.33).
+     */
+
+    let scene, camera, renderer, controls;
+    let mugGroup, linerMesh, latticeInstancedMesh, handleInstancedMesh, nodeInstancedMesh;
+    let axialPlateMesh, handleLoadArrow;
+    let clippingPlane;
+
+    // Colecciones geométricas para deformación y mapa de calor
+    let latticeStruts = []; // { p1, p2, layerRatio, heightRatio, isHandleAnchorZone }
+    let handleStruts = [];  // { p1, p2, weight, isRoot }
+    let nodePoints = [];    // { pos, isHandle, weight }
+
+    // Estado activo
+    let currentMaterial = 'pla';
+    let skirtHeightMm = 16;
+    let axialLoadKg = 0;
+    let handleLoadKg = 0;
+    let isAutoRotating = false;
+
+    const MATERIALS = {
+      pla: {
+        name: 'PLA (Prototipo)',
+        axialMaxKg: 235,
+        handleMaxKg: 95,
+        baseMassGrams: 132,
+        desc: 'Rígido (~50 MPa). Carga axial máx. ~235 kg; ablanda >55 °C. Ideal para calibración.',
+        linerHex: 0x1e293b
+      },
+      nylon: {
+        name: 'Nailon PA12',
+        axialMaxKg: 310,
+        handleMaxKg: 125,
+        baseMassGrams: 108,
+        desc: 'Tenacidad industrial (~310 kg axial, ~125 kg en asa). Soporta agua hirviendo e impactos.',
+        linerHex: 0x0f172a
+      }
+    };
+
+    // Parámetros geométricos en unidades 3D (1 unidad = 10 mm)
+    const GEOM = {
+      rInt: 3.60,          // 36.0 mm
+      wallThickness: 0.14, // 1.4 mm
+      coreThickness: 1.14, // 11.4 mm (3 capas de 3.8 mm)
+      height: 9.60,        // 96.0 mm
+      circCells: 32,       // 32 columnas
+      radLayers: 3,        // 3 pisos radiales
+      vertCells: 13,       // 13 pisos verticales
+      strutRadius: 0.062,  // 1.24 mm diámetro
+      handleRadius: 0.0825 // 1.65 mm diámetro (+33%)
+    };
+
+    const rBaseRed = GEOM.rInt + GEOM.wallThickness - 0.03;
+    const zBaseRed = GEOM.wallThickness;
+    const zTopRed = GEOM.height - 0.40;
+    const rExtTotal = rBaseRed + GEOM.coreThickness; // 4.85 (48.5 mm)
+
+    /**
+     * Mapeo cilíndrico conforme (u, v, w) -> Vector3 en Three.js (Y vertical)
+     */
+    function mapCyl(u, v, w) {
+      const ang = u * Math.PI * 2;
+      const r = rBaseRed + v * GEOM.coreThickness;
+      const y = zBaseRed + w * (zTopRed - zBaseRed);
+      return new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang));
+    }
+
+    /**
+     * Construye o actualiza la geometría de revolución (LatheGeometry) del vaso interior,
+     * labio superior redondeado (toroide) y faldón exterior liso con chaflán inferior suave.
+     */
+    function buildLinerAndSkirtGeometry(skirtMm) {
+      const skirtH = skirtMm / 10.0; // Convertir mm a unidades 3D
+      const grosorFaldon = 0.13;     // 1.3 mm
+      const rOuterSkirt = rExtTotal + 0.035;
+      const rInnerSkirt = rOuterSkirt - grosorFaldon;
+      const yTop = GEOM.height;
+      const ySkirtBottom = Math.max(GEOM.wallThickness + 0.2, yTop - 0.22 - skirtH);
+
+      const pts = [];
+      // Centro de la base inferior -> borde exterior inferior
+      pts.push(new THREE.Vector2(0.0, 0.0));
+      pts.push(new THREE.Vector2(rExtTotal, 0.0));
+      pts.push(new THREE.Vector2(rExtTotal, GEOM.wallThickness + 0.12));
+      pts.push(new THREE.Vector2(GEOM.rInt + GEOM.wallThickness, GEOM.wallThickness + 0.12));
+
+      // Pared externa del vaso interior estanco hasta la corona superior
+      pts.push(new THREE.Vector2(GEOM.rInt + GEOM.wallThickness, zTopRed - 0.05));
+      pts.push(new THREE.Vector2(rInnerSkirt, zTopRed - 0.05));
+
+      if (skirtH > 0.05) {
+        // Baja por la cara interna del faldón exterior
+        pts.push(new THREE.Vector2(rInnerSkirt, ySkirtBottom + 0.06));
+        // Chaflán inferior redondeado suave (6 segmentos)
+        const chamferR = 0.065;
+        const cX = rOuterSkirt - chamferR;
+        const cY = ySkirtBottom + chamferR;
+        for (let a = 0; a <= 6; a++) {
+          const theta = -Math.PI + (a / 6) * Math.PI; // De izquierda (-PI) pasando por abajo (-PI/2) hasta derecha (0)
+          pts.push(new THREE.Vector2(cX + Math.cos(theta) * chamferR, cY + Math.sin(theta) * chamferR));
+        }
+        // Sube por la cara exterior lisa del faldón labial
+        pts.push(new THREE.Vector2(rOuterSkirt, yTop - 0.22));
+      } else {
+        pts.push(new THREE.Vector2(rOuterSkirt, yTop - 0.22));
+      }
+
+      // Toroide redondeado del labio superior ergonómico (12 segmentos)
+      const rMedio = (GEOM.rInt + rOuterSkirt) * 0.5;
+      const halfWidth = (rOuterSkirt - GEOM.rInt) * 0.5;
+      const lipHeight = 0.24;
+      const lipCenterY = yTop - 0.22;
+
+      for (let s = 1; s <= 12; s++) {
+        const phi = (s / 12) * Math.PI; // De 0 (exterior) a PI (interior)
+        const lx = rMedio + Math.cos(phi) * halfWidth;
+        const ly = lipCenterY + Math.sin(phi) * lipHeight;
+        pts.push(new THREE.Vector2(lx, ly));
+      }
+
+      // Baja por la pared interior lisa del vaso hasta el fondo
+      pts.push(new THREE.Vector2(GEOM.rInt, GEOM.wallThickness));
+      pts.push(new THREE.Vector2(0.0, GEOM.wallThickness));
+
+      return new THREE.LatheGeometry(pts, 112);
+    }
+
+    /**
+     * Genera la estructura completa de la Taza V2
+     */
+    function buildMugV2() {
+      mugGroup = new THREE.Group();
+      mugGroup.position.y = -GEOM.height * 0.5;
+      scene.add(mugGroup);
+
+      // 1. Vaso interior + Labio + Faldón exterior
+      const linerMat = new THREE.MeshStandardMaterial({
+        color: MATERIALS[currentMaterial].linerHex,
+        roughness: 0.32,
+        metalness: 0.18,
+        clippingPlanes: [clippingPlane],
+        clipShadows: true,
+        side: THREE.DoubleSide
+      });
+
+      linerMesh = new THREE.Mesh(buildLinerAndSkirtGeometry(skirtHeightMm), linerMat);
+      mugGroup.add(linerMesh);
+
+      // 2. Núcleo celular Octet-Truss de 3 capas (32 × 3 × 13)
+      latticeStruts = [];
+      const nodeMap = new Map();
+
+      function registerNode(v, isHandle, weight) {
+        const key = `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}`;
+        if (!nodeMap.has(key)) {
+          nodeMap.set(key, { pos: v.clone(), isHandle, weight });
+        }
+      }
+
+      function addLatticeBar(a, b, layerRatio, heightRatio, isHandleAnchorZone) {
+        latticeStruts.push({ p1: a, p2: b, layerRatio, heightRatio, isHandleAnchorZone });
+        registerNode(a, false, 0.45 + 0.35 * (1 - layerRatio));
+        registerNode(b, false, 0.45 + 0.35 * (1 - layerRatio));
+      }
+
+      const { circCells, radLayers, vertCells } = GEOM;
+
+      for (let i = 0; i < circCells; i++) {
+        const u0 = i / circCells;
+        const u1 = (i + 1) / circCells;
+        const um = (i + 0.5) / circCells;
+
+        // Zona de anclaje del asa (columnas 0..2 y adyacentes)
+        const isHandleAnchorZone = i <= 3 || i >= circCells - 1;
+
+        for (let j = 0; j < radLayers; j++) {
+          const v0 = j / radLayers;
+          const v1 = (j + 1) / radLayers;
+          const vm = (j + 0.5) / radLayers;
+          const layerRatio = vm;
+
+          for (let k = 0; k < vertCells; k++) {
+            const w0 = k / vertCells;
+            const w1 = (k + 1) / vertCells;
+            const wm = (k + 0.5) / vertCells;
+            const heightRatio = wm;
+
+            const p000 = mapCyl(u0, v0, w0); const p100 = mapCyl(u1, v0, w0);
+            const p010 = mapCyl(u0, v1, w0); const p110 = mapCyl(u1, v1, w0);
+            const p001 = mapCyl(u0, v0, w1); const p101 = mapCyl(u1, v0, w1);
+            const p011 = mapCyl(u0, v1, w1); const p111 = mapCyl(u1, v1, w1);
+
+            const cBot = mapCyl(um, vm, w0); const cTop = mapCyl(um, vm, w1);
+            const cIn  = mapCyl(um, v0, wm); const cOut = mapCyl(um, v1, wm);
+            const cL   = mapCyl(u0, vm, wm); const cR   = mapCyl(u1, vm, wm);
+
+            // Pirámides de caras
+            addLatticeBar(p000, cIn, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p100, cIn, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p001, cIn, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p101, cIn, layerRatio, heightRatio, isHandleAnchorZone);
+
+            addLatticeBar(p010, cOut, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p110, cOut, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p011, cOut, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p111, cOut, layerRatio, heightRatio, isHandleAnchorZone);
+
+            addLatticeBar(p000, cL, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p010, cL, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p001, cL, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p011, cL, layerRatio, heightRatio, isHandleAnchorZone);
+
+            addLatticeBar(p100, cR, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p110, cR, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p101, cR, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(p111, cR, layerRatio, heightRatio, isHandleAnchorZone);
+
+            // Octaedro interior
+            addLatticeBar(cIn, cBot, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(cOut, cBot, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(cL, cBot, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(cR, cBot, layerRatio, heightRatio, isHandleAnchorZone);
+
+            addLatticeBar(cIn, cTop, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(cOut, cTop, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(cL, cTop, layerRatio, heightRatio, isHandleAnchorZone);
+            addLatticeBar(cR, cTop, layerRatio, heightRatio, isHandleAnchorZone);
+          }
+        }
+      }
+
+      // 3. Asa espacial de doble celosía reforzada (4 cordones + anclaje profundo a 3 pisos)
+      handleStruts = [];
+      const asaColIni = 0;
+      const asaColSpan = 3;
+      const asaZInf = 2;
+      const asaZSup = 10;
+      const asaSaliente = 3.0; // 30 mm
+      const pasos = asaZSup - asaZInf;
+
+      const uIzq = asaColIni / circCells;
+      const uDer = (asaColIni + asaColSpan) / circCells;
+      const uC1  = (asaColIni + 1) / circCells;
+      const uC2  = (asaColIni + 2) / circCells;
+
+      function addHandleBar(a, b, weight, isRoot) {
+        handleStruts.push({ p1: a, p2: b, weight, isRoot });
+        registerNode(a, true, weight);
+        registerNode(b, true, weight);
+      }
+
+      for (let s = 0; s <= pasos; s++) {
+        const wCurr = (asaZInf + s) / vertCells;
+        const t = s / pasos;
+        const perfil = Math.sin(t * Math.PI);
+
+        const rExtAsa = rExtTotal + asaSaliente * Math.pow(perfil, 0.72);
+        const rIntAsa = rExtTotal + (asaSaliente - 0.95) * Math.pow(perfil, 0.85);
+        const yCurr = zBaseRed + wCurr * (zTopRed - zBaseRed);
+
+        // Coordenadas de los 4 cordones principales (Y vertical en Three.js)
+        const nExtL = new THREE.Vector3(rExtAsa * Math.cos(uIzq * Math.PI * 2), yCurr, rExtAsa * Math.sin(uIzq * Math.PI * 2));
+        const nExtR = new THREE.Vector3(rExtAsa * Math.cos(uDer * Math.PI * 2), yCurr, rExtAsa * Math.sin(uDer * Math.PI * 2));
+        const nInL  = new THREE.Vector3(rIntAsa * Math.cos(uC1  * Math.PI * 2), yCurr, rIntAsa * Math.sin(uC1  * Math.PI * 2));
+        const nInR  = new THREE.Vector3(rIntAsa * Math.cos(uC2  * Math.PI * 2), yCurr, rIntAsa * Math.sin(uC2  * Math.PI * 2));
+
+        // Concentración de esfuerzos en raíces (extremos superior e inferior del asa)
+        const rootProximity = Math.abs(t - 0.5) * 2;
+        const wStress = 0.45 + 0.55 * rootProximity;
+
+        // Marcos transversales + Cruz de San Andrés anti-torsión
+        addHandleBar(nExtL, nExtR, wStress, false);
+        addHandleBar(nInL,  nInR,  wStress, false);
+        addHandleBar(nExtL, nInL,  wStress * 0.95, false);
+        addHandleBar(nExtR, nInR,  wStress * 0.95, false);
+        addHandleBar(nExtL, nInR,  wStress * 0.9, false);
+        addHandleBar(nExtR, nInL,  wStress * 0.9, false);
+
+        // Cartelas de anclaje profundo (penetran hasta v = 0.33, primer piso interior)
+        if (s <= 2 || s >= pasos - 2) {
+          const ancExtL = mapCyl(uIzq, 1.0,  wCurr);
+          const ancExtR = mapCyl(uDer, 1.0,  wCurr);
+          const ancMid1 = mapCyl(uC1,  0.66, wCurr);
+          const ancMid2 = mapCyl(uC2,  0.66, wCurr);
+          const ancIn1  = mapCyl(uC1,  0.33, wCurr);
+          const ancIn2  = mapCyl(uC2,  0.33, wCurr);
+
+          addHandleBar(nExtL, ancExtL, 1.0, true);
+          addHandleBar(nExtR, ancExtR, 1.0, true);
+          addHandleBar(nInL,  ancMid1, 0.95, true);
+          addHandleBar(nInR,  ancMid2, 0.95, true);
+          addHandleBar(nInL,  ancIn1,  0.88, true);
+          addHandleBar(nInR,  ancIn2,  0.88, true);
+          addHandleBar(nExtL, ancMid1, 0.92, true);
+          addHandleBar(nExtR, ancMid2, 0.92, true);
+        }
+
+        // Conexiones longitudinales y diagonales de viga cajón entre niveles
+        if (s > 0) {
+          const wPrev = (asaZInf + s - 1) / vertCells;
+          const tPrev = (s - 1) / pasos;
+          const pPrev = Math.sin(tPrev * Math.PI);
+
+          const rExtP = rExtTotal + asaSaliente * Math.pow(pPrev, 0.72);
+          const rIntP = rExtTotal + (asaSaliente - 0.95) * Math.pow(pPrev, 0.85);
+          const yPrev = zBaseRed + wPrev * (zTopRed - zBaseRed);
+
+          const pExtL = new THREE.Vector3(rExtP * Math.cos(uIzq * Math.PI * 2), yPrev, rExtP * Math.sin(uIzq * Math.PI * 2));
+          const pExtR = new THREE.Vector3(rExtP * Math.cos(uDer * Math.PI * 2), yPrev, rExtP * Math.sin(uDer * Math.PI * 2));
+          const pInL  = new THREE.Vector3(rIntP * Math.cos(uC1  * Math.PI * 2), yPrev, rIntP * Math.sin(uC1  * Math.PI * 2));
+          const pInR  = new THREE.Vector3(rIntP * Math.cos(uC2  * Math.PI * 2), yPrev, rIntP * Math.sin(uC2  * Math.PI * 2));
+
+          // 4 cordones principales
+          addHandleBar(pExtL, nExtL, wStress, false);
+          addHandleBar(pExtR, nExtR, wStress, false);
+          addHandleBar(pInL,  nInL,  wStress, false);
+          addHandleBar(pInR,  nInR,  wStress, false);
+
+          // Diagonales en las 4 caras de la viga cajón
+          addHandleBar(pExtL, nExtR, wStress * 0.85, false);
+          addHandleBar(pExtR, nExtL, wStress * 0.85, false);
+          addHandleBar(pInL,  nInR,  wStress * 0.85, false);
+          addHandleBar(pInR,  nInL,  wStress * 0.85, false);
+          addHandleBar(pExtL, nInL,  wStress * 0.85, false);
+          addHandleBar(pInL,  nExtL, wStress * 0.85, false);
+          addHandleBar(pExtR, nInR,  wStress * 0.85, false);
+          addHandleBar(pInR,  nExtR, wStress * 0.85, false);
+        }
+      }
+
+      // InstancedMesh de barras del núcleo
+      const strutMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.30,
+        metalness: 0.45,
+        clippingPlanes: [clippingPlane],
+        clipShadows: true
+      });
+
+      const coreCylGeo = new THREE.CylinderGeometry(GEOM.strutRadius, GEOM.strutRadius, 1, 7, 1);
+      latticeInstancedMesh = new THREE.InstancedMesh(coreCylGeo, strutMat, latticeStruts.length);
+      latticeInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mugGroup.add(latticeInstancedMesh);
+
+      // InstancedMesh de barras del asa reforzada (1.65 mm)
+      const handleCylGeo = new THREE.CylinderGeometry(GEOM.handleRadius, GEOM.handleRadius, 1, 8, 1);
+      handleInstancedMesh = new THREE.InstancedMesh(handleCylGeo, strutMat, handleStruts.length);
+      handleInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mugGroup.add(handleInstancedMesh);
+
+      // InstancedMesh de nodos
+      nodePoints = Array.from(nodeMap.values());
+      const nodeGeo = new THREE.SphereGeometry(GEOM.strutRadius * 1.32, 7, 7);
+      nodeInstancedMesh = new THREE.InstancedMesh(nodeGeo, strutMat, nodePoints.length);
+      nodeInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mugGroup.add(nodeInstancedMesh);
+
+      // Plato visual de compresión axial
+      const plateGeo = new THREE.CylinderGeometry(rExtTotal + 0.45, rExtTotal + 0.45, 0.16, 64);
+      const plateMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.25,
+        roughness: 0.2,
+        metalness: 0.8
+      });
+      axialPlateMesh = new THREE.Mesh(plateGeo, plateMat);
+      axialPlateMesh.position.y = GEOM.height + 0.15;
+      axialPlateMesh.visible = false;
+      mugGroup.add(axialPlateMesh);
+
+      // Indicador visual de tracción en el asa
+      const arrowGroup = new THREE.Group();
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 1.4, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      );
+      shaft.position.y = -0.7;
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.24, 0.5, 16),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      );
+      tip.rotation.x = Math.PI;
+      tip.position.y = -1.6;
+      arrowGroup.add(shaft, tip);
+      arrowGroup.position.set(rExtTotal + asaSaliente + 0.2, GEOM.height * 0.5, 0.45);
+      arrowGroup.visible = false;
+      handleLoadArrow = arrowGroup;
+      mugGroup.add(handleLoadArrow);
+
+      updateSimulation();
+    }
+
+    /**
+     * Escala de color para mapa de calor de tensiones
+     */
+    const heatColor = new THREE.Color();
+    function getHeatColor(ratio) {
+      const t = Math.max(0, Math.min(1, ratio));
+      if (t < 0.25) {
+        const k = t * 4;
+        heatColor.setRGB(0.14 * (1 - k) + 0.06 * k, 0.76 * (1 - k) + 0.85 * k, 0.96 * (1 - k) + 0.54 * k);
+      } else if (t < 0.65) {
+        const k = (t - 0.25) / 0.40;
+        heatColor.setRGB(0.06 + 0.90 * k, 0.85, 0.54 * (1 - k));
+      } else {
+        const k = (t - 0.65) / 0.35;
+        heatColor.setRGB(0.96, 0.85 * (1 - k * 0.82), 0.08 * k);
+      }
+      return heatColor;
+    }
+
+    /**
+     * Actualiza deformaciones, colores de tensión y telemetría en tiempo real
+     */
+    function updateSimulation() {
+      const mat = MATERIALS[currentMaterial];
+      const axialRatio = axialLoadKg / mat.axialMaxKg;
+      const handleRatio = handleLoadKg / mat.handleMaxKg;
+
+      const squash = Math.min(0.12, axialRatio * (currentMaterial === 'pla' ? 0.04 : 0.075));
+      const bulge = squash * 0.35;
+      const handlePullDown = Math.min(0.45, handleRatio * (currentMaterial === 'pla' ? 0.14 : 0.26));
+
+      const dummy = new THREE.Object3D();
+      const up = new THREE.Vector3(0, 1, 0);
+      const p1 = new THREE.Vector3();
+      const p2 = new THREE.Vector3();
+      const dir = new THREE.Vector3();
+      const mid = new THREE.Vector3();
+
+      function deformCore(pt, out) {
+        const hNorm = Math.max(0, Math.min(1, pt.y / GEOM.height));
+        const rScale = 1 + bulge * Math.sin(hNorm * Math.PI);
+        out.set(pt.x * rScale, pt.y * (1 - squash), pt.z * rScale);
+      }
+
+      function deformHandle(pt, out) {
+        deformCore(pt, out);
+        // Desplazamiento vertical elástico proporcional a la distancia radial desde el cuerpo
+        const radialOut = Math.max(0, Math.hypot(pt.x, pt.z) - rExtTotal);
+        const leverFactor = radialOut / 3.0;
+        out.y -= handlePullDown * leverFactor;
+      }
+
+      // 1. Barras del núcleo celular
+      for (let i = 0; i < latticeStruts.length; i++) {
+        const s = latticeStruts[i];
+        deformCore(s.p1, p1);
+        deformCore(s.p2, p2);
+
+        dir.subVectors(p2, p1);
+        const len = dir.length();
+        mid.addVectors(p1, p2).multiplyScalar(0.5);
+
+        dummy.position.copy(mid);
+        dummy.quaternion.setFromUnitVectors(up, dir.normalize());
+        dummy.scale.set(1, len, 1);
+        dummy.updateMatrix();
+        latticeInstancedMesh.setMatrixAt(i, dummy.matrix);
+
+        const boundary = 1.0 + 0.22 * Math.pow(Math.abs(s.heightRatio - 0.5) * 2, 2);
+        const radial = 1.12 - 0.22 * s.layerRatio;
+        const coupledHandle = s.isHandleAnchorZone ? handleRatio * 0.65 : handleRatio * 0.12;
+        const stress = Math.max(axialRatio * boundary * radial, coupledHandle);
+
+        latticeInstancedMesh.setColorAt(i, getHeatColor(stress));
+      }
+      latticeInstancedMesh.instanceMatrix.needsUpdate = true;
+      if (latticeInstancedMesh.instanceColor) latticeInstancedMesh.instanceColor.needsUpdate = true;
+
+      // 2. Barras del asa reforzada
+      for (let i = 0; i < handleStruts.length; i++) {
+        const s = handleStruts[i];
+        deformHandle(s.p1, p1);
+        deformHandle(s.p2, p2);
+
+        dir.subVectors(p2, p1);
+        const len = dir.length();
+        mid.addVectors(p1, p2).multiplyScalar(0.5);
+
+        dummy.position.copy(mid);
+        dummy.quaternion.setFromUnitVectors(up, dir.normalize());
+        dummy.scale.set(1, len, 1);
+        dummy.updateMatrix();
+        handleInstancedMesh.setMatrixAt(i, dummy.matrix);
+
+        const stress = Math.max(handleRatio * s.weight, axialRatio * 0.35 * s.weight);
+        handleInstancedMesh.setColorAt(i, getHeatColor(stress));
+      }
+      handleInstancedMesh.instanceMatrix.needsUpdate = true;
+      if (handleInstancedMesh.instanceColor) handleInstancedMesh.instanceColor.needsUpdate = true;
+
+      // 3. Nodos esféricos
+      for (let i = 0; i < nodePoints.length; i++) {
+        const n = nodePoints[i];
+        if (n.isHandle) deformHandle(n.pos, p1);
+        else deformCore(n.pos, p1);
+
+        dummy.position.copy(p1);
+        dummy.quaternion.identity();
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        nodeInstancedMesh.setMatrixAt(i, dummy.matrix);
+
+        const stress = n.isHandle
+          ? Math.max(handleRatio * n.weight, axialRatio * 0.35)
+          : Math.max(axialRatio, handleRatio * 0.25);
+        nodeInstancedMesh.setColorAt(i, getHeatColor(stress));
+      }
+      nodeInstancedMesh.instanceMatrix.needsUpdate = true;
+      if (nodeInstancedMesh.instanceColor) nodeInstancedMesh.instanceColor.needsUpdate = true;
+
+      // 4. Vaso interior y vectores de carga
+      linerMesh.scale.set(1 + bulge * 0.45, 1 - squash, 1 + bulge * 0.45);
+
+      if (axialLoadKg > 0) {
+        axialPlateMesh.visible = true;
+        axialPlateMesh.position.y = GEOM.height * (1 - squash) + 0.15;
+        axialPlateMesh.material.color.copy(getHeatColor(axialRatio));
+      } else {
+        axialPlateMesh.visible = false;
+      }
+
+      if (handleLoadKg > 0) {
+        handleLoadArrow.visible = true;
+        handleLoadArrow.position.y = GEOM.height * 0.5 - handlePullDown;
+      } else {
+        handleLoadArrow.visible = false;
+      }
+
+      // 5. Telemetría
+      const extraSkirtMass = Math.round((skirtHeightMm / 16) * 10);
+      document.getElementById('stat-axial-max').textContent = `~${mat.axialMaxKg} kg`;
+      document.getElementById('stat-handle-max').textContent = `~${mat.handleMaxKg} kg`;
+      document.getElementById('stat-mass').textContent = `${mat.baseMassGrams + extraSkirtMass} g`;
+
+      const maxStressRatio = Math.max(axialRatio, handleRatio);
+      const fosEl = document.getElementById('stat-fos');
+      if (maxStressRatio <= 0.001) {
+        fosEl.textContent = '∞ (Reposo)';
+        fosEl.className = 'text-xs sm:text-base font-bold text-sky-400 font-mono';
+      } else {
+        const fos = 1 / maxStressRatio;
+        fosEl.textContent = `${fos.toFixed(2)}x`;
+        if (fos >= 1.5) {
+          fosEl.className = 'text-xs sm:text-base font-bold text-emerald-400 font-mono';
+        } else if (fos >= 1.0) {
+          fosEl.className = 'text-xs sm:text-base font-bold text-amber-400 font-mono';
+        } else {
+          fosEl.textContent = `${fos.toFixed(2)}x (Fallo)`;
+          fosEl.className = 'text-xs sm:text-base font-bold text-rose-500 font-mono';
+        }
+      }
+    }
+
+    /**
+     * Genera y descarga el código fuente OpenSCAD V2 parametrizado con el faldón actual
+     */
+    function downloadOpenScadV2() {
+      const scadSource = `// =========================================================================
+// TAZA ESTRUCTURAL OCTET-TRUSS V2 — ASA REFORZADA + FALDÓN LABIAL EXTERIOR
+// Generado desde Simulador 3D Interactivo (Faldón exterior: ${skirtHeightMm} mm)
+// =========================================================================
+
+r_int          = 36.0;   // Radio interior (72 mm diámetro)
+altura         = 96.0;   // Altura total de la taza
+grosor_piel    = 1.4;    // Vaso interior estanco y fondo
+grosor_barra   = 1.24;   // Diámetro de los tubitos de la red principal
+faldon_ext_h   = ${skirtHeightMm.toFixed(1)};   // Altura de la banda lisa exterior para el labio (mm)
+grosor_faldon  = 1.3;    // Espesor de la piel exterior lisa
+
+celdas_circ    = 32;     // Columnas alrededor del perímetro
+capas_rad      = 3;      // 3 pisos radiales de celdas
+celdas_alt     = 13;     // Pisos verticales
+espesor_red    = 11.4;   // Espesor total del núcleo celular (3.8 mm/capa)
+
+asa_col_ini    = 0;      // Columna angular donde nace el asa
+asa_col_span   = 3;      // Envergadura ampliada a 3 columnas
+asa_z_inf      = 2;      // Piso vertical inferior de anclaje
+asa_z_sup      = 10;     // Piso vertical superior
+asa_saliente   = 30.0;   // Proyección radial hacia fuera (mm)
+grosor_asa     = 1.65;   // Barras principales del asa sobredimensionadas (+33%)
+
+r_base_red  = r_int + grosor_piel - 0.3;
+z_base_red  = grosor_piel;
+z_top_red   = altura - 4.0;
+r_ext_total = r_base_red + espesor_red;
+
+function map_cyl(u, v, w) = 
+    let(
+        ang = u * 360,
+        r = r_base_red + v * espesor_red,
+        z = z_base_red + w * (z_top_red - z_base_red)
+    )
+    [r * cos(ang), r * sin(ang), z];
+
+module barra(p1, p2, d = grosor_barra) {
+    hull() {
+        translate(p1) sphere(d = d, $fn = 10);
+        translate(p2) sphere(d = d, $fn = 10);
+    }
+}
+
+module vaso_interior() {
+    difference() {
+        cylinder(h = altura - 2.0, r = r_int + grosor_piel, $fn = 120);
+        translate([0, 0, grosor_piel])
+            cylinder(h = altura, r = r_int, $fn = 120);
+    }
+}
+
+module nucleo_celular() {
+    for (i = [0 : celdas_circ - 1]) {
+        u0 = i / celdas_circ; u1 = (i + 1) / celdas_circ; um = (i + 0.5) / celdas_circ;
+        for (j = [0 : capas_rad - 1]) {
+            v0 = j / capas_rad; v1 = (j + 1) / capas_rad; vm = (j + 0.5) / capas_rad;
+            for (k = [0 : celdas_alt - 1]) {
+                w0 = k / celdas_alt; w1 = (k + 1) / celdas_alt; wm = (k + 0.5) / celdas_alt;
+                p000 = map_cyl(u0, v0, w0); p100 = map_cyl(u1, v0, w0);
+                p010 = map_cyl(u0, v1, w0); p110 = map_cyl(u1, v1, w0);
+                p001 = map_cyl(u0, v0, w1); p101 = map_cyl(u1, v0, w1);
+                p011 = map_cyl(u0, v1, w1); p111 = map_cyl(u1, v1, w1);
+                c_bot = map_cyl(um, vm, w0); c_top = map_cyl(um, vm, w1);
+                c_in  = map_cyl(um, v0, wm); c_out = map_cyl(um, v1, wm);
+                c_l   = map_cyl(u0, vm, wm); c_r   = map_cyl(u1, vm, wm);
+
+                barra(p000, c_in);  barra(p100, c_in);  barra(p001, c_in);  barra(p101, c_in);
+                barra(p010, c_out); barra(p110, c_out); barra(p011, c_out); barra(p111, c_out);
+                barra(p000, c_l);   barra(p010, c_l);   barra(p001, c_l);   barra(p011, c_l);
+                barra(p100, c_r);   barra(p110, c_r);   barra(p101, c_r);   barra(p111, c_r);
+                barra(c_in, c_bot); barra(c_out, c_bot); barra(c_l, c_bot); barra(c_r, c_bot);
+                barra(c_in, c_top); barra(c_out, c_top); barra(c_l, c_top); barra(c_r, c_top);
+            }
+        }
+    }
+}
+
+module labio_y_faldon_exterior() {
+    r_medio     = (r_int + r_ext_total) / 2;
+    ancho_labio = r_ext_total - r_int;
+    z_inicio_faldon = altura - 2.2 - faldon_ext_h;
+    union() {
+        translate([0, 0, z_top_red - 0.5])
+            difference() {
+                cylinder(h = 2.5, r = r_ext_total, $fn = 120);
+                translate([0, 0, -0.5]) cylinder(h = 3.5, r = r_int, $fn = 120);
+            }
+        translate([0, 0, altura - 2.2])
+            rotate_extrude($fn = 120)
+                translate([r_medio, 0, 0])
+                    scale([ancho_labio / 4.4, 1.0]) circle(r = 2.2, $fn = 36);
+        if (faldon_ext_h > 0.5) {
+            translate([0, 0, z_inicio_faldon])
+                difference() {
+                    cylinder(h = faldon_ext_h, r = r_ext_total + 0.35, $fn = 120);
+                    translate([0, 0, -0.5])
+                        cylinder(h = faldon_ext_h + 1.0, r = r_ext_total - grosor_faldon + 0.35, $fn = 120);
+                }
+            translate([0, 0, z_inicio_faldon])
+                rotate_extrude($fn = 120)
+                    translate([r_ext_total - 0.2, 0, 0]) circle(r = 0.65, $fn = 20);
+        }
+    }
+}
+
+module asa_reforzada() {
+    pasos = asa_z_sup - asa_z_inf;
+    u_izq = asa_col_ini / celdas_circ;
+    u_der = (asa_col_ini + asa_col_span) / celdas_circ;
+    u_c1  = (asa_col_ini + 1) / celdas_circ;
+    u_c2  = (asa_col_ini + 2) / celdas_circ;
+    for (s = [0 : pasos]) {
+        w_curr = (asa_z_inf + s) / celdas_alt;
+        t = s / pasos;
+        perfil = sin(t * 180);
+        r_ext_asa = r_ext_total + asa_saliente * pow(perfil, 0.72);
+        r_int_asa = r_ext_total + (asa_saliente - 9.5) * pow(perfil, 0.85);
+        z_curr = z_base_red + w_curr * (z_top_red - z_base_red);
+        n_ext_l = [r_ext_asa * cos(u_izq * 360), r_ext_asa * sin(u_izq * 360), z_curr];
+        n_ext_r = [r_ext_asa * cos(u_der * 360), r_ext_asa * sin(u_der * 360), z_curr];
+        n_in_l  = [r_int_asa * cos(u_c1  * 360), r_int_asa * sin(u_c1  * 360), z_curr];
+        n_in_r  = [r_int_asa * cos(u_c2  * 360), r_int_asa * sin(u_c2  * 360), z_curr];
+
+        barra(n_ext_l, n_ext_r, grosor_asa);
+        barra(n_in_l,  n_in_r,  grosor_asa);
+        barra(n_ext_l, n_in_l,  grosor_asa * 0.95);
+        barra(n_ext_r, n_in_r,  grosor_asa * 0.95);
+        barra(n_ext_l, n_in_r,  grosor_barra);
+        barra(n_ext_r, n_in_l,  grosor_barra);
+
+        if (s <= 2 || s >= pasos - 2) {
+            anc_ext_l = map_cyl(u_izq, 1.0,  w_curr);
+            anc_ext_r = map_cyl(u_der, 1.0,  w_curr);
+            anc_mid_1 = map_cyl(u_c1,  0.66, w_curr);
+            anc_mid_2 = map_cyl(u_c2,  0.66, w_curr);
+            anc_in_1  = map_cyl(u_c1,  0.33, w_curr);
+            anc_in_2  = map_cyl(u_c2,  0.33, w_curr);
+            barra(n_ext_l, anc_ext_l, grosor_asa);
+            barra(n_ext_r, anc_ext_r, grosor_asa);
+            barra(n_in_l,  anc_mid_1, grosor_asa);
+            barra(n_in_r,  anc_mid_2, grosor_asa);
+            barra(n_in_l,  anc_in_1,  grosor_barra * 1.15);
+            barra(n_in_r,  anc_in_2,  grosor_barra * 1.15);
+            barra(n_ext_l, anc_mid_1, grosor_barra * 1.15);
+            barra(n_ext_r, anc_mid_2, grosor_barra * 1.15);
+        }
+
+        if (s > 0) {
+            w_prev = (asa_z_inf + s - 1) / celdas_alt;
+            t_prev = (s - 1) / pasos;
+            p_prev = sin(t_prev * 180);
+            r_ext_p = r_ext_total + asa_saliente * pow(p_prev, 0.72);
+            r_int_p = r_ext_total + (asa_saliente - 9.5) * pow(p_prev, 0.85);
+            z_prev = z_base_red + w_prev * (z_top_red - z_base_red);
+            p_ext_l = [r_ext_p * cos(u_izq * 360), r_ext_p * sin(u_izq * 360), z_prev];
+            p_ext_r = [r_ext_p * cos(u_der * 360), r_ext_p * sin(u_der * 360), z_prev];
+            p_in_l  = [r_int_p * cos(u_c1  * 360), r_int_p * sin(u_c1  * 360), z_prev];
+            p_in_r  = [r_int_p * cos(u_c2  * 360), r_int_p * sin(u_c2  * 360), z_prev];
+
+            barra(p_ext_l, n_ext_l, grosor_asa);
+            barra(p_ext_r, n_ext_r, grosor_asa);
+            barra(p_in_l,  n_in_l,  grosor_asa);
+            barra(p_in_r,  n_in_r,  grosor_asa);
+            barra(p_ext_l, n_ext_r, grosor_barra);
+            barra(p_ext_r, n_ext_l, grosor_barra);
+            barra(p_in_l,  n_in_r,  grosor_barra);
+            barra(p_in_r,  n_in_l,  grosor_barra);
+            barra(p_ext_l, n_in_l,  grosor_barra);
+            barra(p_in_l,  n_ext_l, grosor_barra);
+            barra(p_ext_r, n_in_r,  grosor_barra);
+            barra(p_in_r,  n_ext_r, grosor_barra);
+        }
+    }
+}
+
+union() {
+    vaso_interior();
+    nucleo_celular();
+    labio_y_faldon_exterior();
+    asa_reforzada();
+}
+`;
+      const blob = new Blob([scadSource], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'taza_octet_v2_reforzada.scad';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const toast = document.getElementById('toast-banner');
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 3000);
+    }
+
+    /**
+     * Inicializa la escena Three.js
+     */
+    function initScene() {
+      const container = document.getElementById('canvas-container');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050912);
+      scene.fog = new THREE.FogExp2(0x050912, 0.02);
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(11.8, 6.4, 13.8);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.localClippingEnabled = true;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.autoRotate = isAutoRotating;
+      controls.autoRotateSpeed = 1.2;
+      controls.minDistance = 6.0;
+      controls.maxDistance = 32.0;
+      controls.target.set(0.9, 0, 0);
+
+      // Plano de corte transversal en Z
+      clippingPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 12);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      keyLight.position.set(12, 18, 14);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+      fillLight.position.set(-14, 6, -10);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.PointLight(0xfbbf24, 0.45);
+      rimLight.position.set(10, -8, 12);
+      scene.add(rimLight);
+
+      const gridHelper = new THREE.GridHelper(24, 24, 0x1e293b, 0x0f172a);
+      gridHelper.position.y = -GEOM.height * 0.5 - 0.02;
+      scene.add(gridHelper);
+
+      buildMugV2();
+    }
+
+    /**
+     * Configura todos los eventos de interfaz
+     */
+    function setupUI() {
+      const toggleUiBtn = document.getElementById('toggle-ui-btn');
+      const controlsPanel = document.getElementById('controls-panel');
+      toggleUiBtn.addEventListener('click', () => {
+        controlsPanel.classList.toggle('hidden');
+      });
+
+      // Selector de material
+      const matBtns = document.querySelectorAll('.mat-btn');
+      const matDesc = document.getElementById('mat-desc');
+      matBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          matBtns.forEach(b => {
+            b.classList.remove('bg-sky-600', 'text-white', 'shadow', 'font-semibold');
+            b.classList.add('text-slate-300', 'font-medium');
+          });
+          btn.classList.add('bg-sky-600', 'text-white', 'shadow', 'font-semibold');
+          btn.classList.remove('text-slate-300', 'font-medium');
+
+          currentMaterial = btn.dataset.mat;
+          matDesc.textContent = MATERIALS[currentMaterial].desc;
+          if (linerMesh) {
+            linerMesh.material.color.setHex(MATERIALS[currentMaterial].linerHex);
+          }
+          updateSimulation();
+        });
+      });
+
+      // Altura del faldón labial exterior
+      const skirtSlider = document.getElementById('skirt-slider');
+      const skirtValue = document.getElementById('skirt-value');
+      skirtSlider.addEventListener('input', e => {
+        skirtHeightMm = parseInt(e.target.value, 10);
+        skirtValue.textContent = skirtHeightMm === 0
+          ? '0 mm (Sin faldón)'
+          : `${skirtHeightMm} mm (${(skirtHeightMm / 10).toFixed(1)} cm)`;
+        if (linerMesh) {
+          linerMesh.geometry.dispose();
+          linerMesh.geometry = buildLinerAndSkirtGeometry(skirtHeightMm);
+        }
+        updateSimulation();
+      });
+
+      // Carga axial
+      const axialSlider = document.getElementById('axial-slider');
+      const axialValue = document.getElementById('axial-value');
+      axialSlider.addEventListener('input', e => {
+        axialLoadKg = parseInt(e.target.value, 10);
+        axialValue.textContent = `${axialLoadKg} kg`;
+        updateSimulation();
+      });
+
+      // Carga tracción en asa
+      const handleLoadSlider = document.getElementById('handle-load-slider');
+      const handleLoadValue = document.getElementById('handle-load-value');
+      handleLoadSlider.addEventListener('input', e => {
+        handleLoadKg = parseInt(e.target.value, 10);
+        handleLoadValue.textContent = `${handleLoadKg} kg`;
+        updateSimulation();
+      });
+
+      // Presets combinados
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          axialLoadKg = parseInt(btn.dataset.axial, 10);
+          handleLoadKg = parseInt(btn.dataset.handle, 10);
+          axialSlider.value = axialLoadKg;
+          handleLoadSlider.value = handleLoadKg;
+          axialValue.textContent = `${axialLoadKg} kg`;
+          handleLoadValue.textContent = `${handleLoadKg} kg`;
+          updateSimulation();
+        });
+      });
+
+      // Corte transversal
+      const clipSlider = document.getElementById('clip-slider');
+      const clipValue = document.getElementById('clip-value');
+      clipSlider.addEventListener('input', e => {
+        const val = parseInt(e.target.value, 10);
+        if (val === 0) {
+          clippingPlane.constant = 12;
+          clipValue.textContent = 'Completa';
+        } else {
+          // Corta desde Z = +5.2 hasta Z = -4.2 mostrando exactamente el plano del asa y el faldón
+          clippingPlane.constant = 5.2 - (val / 100) * 9.4;
+          clipValue.textContent = `${val}% Corte`;
+        }
+      });
+
+      // Toggles de subconjuntos
+      document.getElementById('toggle-liner').addEventListener('change', e => {
+        linerMesh.visible = e.target.checked;
+      });
+      document.getElementById('toggle-lattice').addEventListener('change', e => {
+        latticeInstancedMesh.visible = e.target.checked;
+      });
+      document.getElementById('toggle-handle').addEventListener('change', e => {
+        handleInstancedMesh.visible = e.target.checked;
+      });
+
+      // Descarga de .scad
+      document.getElementById('download-scad-btn').addEventListener('click', downloadOpenScadV2);
+
+      // Auto-rotación
+      const autoRotateBtn = document.getElementById('auto-rotate-btn');
+      const rotateIndicator = document.getElementById('rotate-indicator');
+      autoRotateBtn.addEventListener('click', () => {
+        isAutoRotating = !isAutoRotating;
+        controls.autoRotate = isAutoRotating;
+        rotateIndicator.classList.toggle('bg-sky-400', isAutoRotating);
+        rotateIndicator.classList.toggle('bg-slate-600', !isAutoRotating);
+      });
+
+      // Centrar cámara
+      document.getElementById('reset-camera-btn').addEventListener('click', () => {
+        controls.target.set(0.9, 0, 0);
+        camera.position.set(11.8, 6.4, 13.8);
+        controls.update();
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initScene();
+      setupUI();
+      animate();
+    };
+  </script>
+</body>
+</html>
+```
