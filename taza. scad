@@ -1,0 +1,217 @@
+// =========================================================================
+// TAZA ESTRUCTURAL OCTET-TRUSS V2.2 — LABIO Y FALDÓN EXTERIOR 100% LISOS
+// Corrige cualquier protrusión de nodos en el borde superior y faldón labial
+// =========================================================================
+
+// --- 1. Dimensiones principales (mm) ---
+r_int          = 36.0;   // Radio interior (72 mm diámetro)
+altura         = 98.0;   // Altura total de la taza
+grosor_piel    = 1.4;    // Vaso interior estanco y fondo
+grosor_barra   = 1.24;   // Diámetro de los tubitos de la red principal
+faldon_ext_h   = 15.0;   // Altura de la banda lisa exterior para el labio (1.5 cm)
+grosor_faldon  = 1.5;    // Espesor de la piel exterior lisa
+
+// --- 2. Parámetros de la celosía de 3 capas ---
+celdas_circ    = 32;     // Columnas alrededor del perímetro
+capas_rad      = 3;      // 3 pisos radiales de celdas
+celdas_alt     = 14;     // Pisos verticales
+espesor_red    = 11.4;   // Espesor total del núcleo celular (3.8 mm/capa)
+
+// --- 3. Parámetros del asa ergonómica (3 dedos + sección estrecha) ---
+asa_col_cen    = 1.5;    // Eje central angular del asa
+asa_z_inf      = 1;      // Piso inferior de anclaje
+asa_z_sup      = 11;     // Piso superior de anclaje (bajo el faldón de 15 mm)
+asa_saliente   = 34.0;   // Proyección radial hacia fuera
+ancho_agarre   = 11.5;   // Ancho ergonómico estrecho en la zona de los dedos (mm)
+fondo_agarre   = 8.5;    // Profundidad radial del perfil del asa (mm)
+grosor_asa     = 1.60;   // Cordones principales del asa
+
+// --- Cálculos derivados con holguras de seguridad para el faldón ---
+r_base_red     = r_int + grosor_piel - 0.35;
+z_base_red     = grosor_piel;
+z_top_red      = altura - 5.2; // Más bajo para que ninguna esfera asome por arriba
+r_eje_ext      = r_base_red + espesor_red;
+r_ext_acabado  = r_eje_ext + (grosor_barra / 2) + 0.55; // Cubre 100% los nodos exteriores
+
+// --- Función de mapeo cilíndrico conforme (u, v, w -> [x, y, z]) ---
+function map_cyl(u, v, w) = 
+    let(
+        ang = u * 360,
+        r = r_base_red + v * espesor_red,
+        z = z_base_red + w * (z_top_red - z_base_red)
+    )
+    [r * cos(ang), r * sin(ang), z];
+
+// --- Módulo para barra tubular entre dos puntos ---
+module barra(p1, p2, d = grosor_barra) {
+    hull() {
+        translate(p1) sphere(d = d, $fn = 10);
+        translate(p2) sphere(d = d, $fn = 10);
+    }
+}
+
+// 1. Vaso interior estanco + base sólida
+module vaso_interior() {
+    difference() {
+        cylinder(h = altura - 2.2, r = r_int + grosor_piel, $fn = 120);
+        translate([0, 0, grosor_piel])
+            cylinder(h = altura, r = r_int, $fn = 120);
+    }
+}
+
+// 2. Núcleo celular de 3 capas (Octet-Truss cilíndrico)
+module nucleo_celular() {
+    for (i = [0 : celdas_circ - 1]) {
+        u0 = i / celdas_circ;
+        u1 = (i + 1) / celdas_circ;
+        um = (i + 0.5) / celdas_circ;
+        
+        for (j = [0 : capas_rad - 1]) {
+            v0 = j / capas_rad;
+            v1 = (j + 1) / capas_rad;
+            vm = (j + 0.5) / capas_rad;
+            
+            for (k = [0 : celdas_alt - 1]) {
+                w0 = k / celdas_alt;
+                w1 = (k + 1) / celdas_alt;
+                wm = (k + 0.5) / celdas_alt;
+                
+                p000 = map_cyl(u0, v0, w0); p100 = map_cyl(u1, v0, w0);
+                p010 = map_cyl(u0, v1, w0); p110 = map_cyl(u1, v1, w0);
+                p001 = map_cyl(u0, v0, w1); p101 = map_cyl(u1, v0, w1);
+                p011 = map_cyl(u0, v1, w1); p111 = map_cyl(u1, v1, w1);
+                
+                c_bot = map_cyl(um, vm, w0); c_top = map_cyl(um, vm, w1);
+                c_in  = map_cyl(um, v0, wm); c_out = map_cyl(um, v1, wm);
+                c_l   = map_cyl(u0, vm, wm); c_r   = map_cyl(u1, vm, wm);
+
+                // Pirámides de caras
+                barra(p000, c_in);  barra(p100, c_in);  barra(p001, c_in);  barra(p101, c_in);
+                barra(p010, c_out); barra(p110, c_out); barra(p011, c_out); barra(p111, c_out);
+                barra(p000, c_l);   barra(p010, c_l);   barra(p001, c_l);   barra(p011, c_l);
+                barra(p100, c_r);   barra(p110, c_r);   barra(p101, c_r);   barra(p111, c_r);
+
+                // Octaedro interior
+                barra(c_in, c_bot); barra(c_out, c_bot); barra(c_l, c_bot); barra(c_r, c_bot);
+                barra(c_in, c_top); barra(c_out, c_top); barra(c_l, c_top); barra(c_r, c_top);
+            }
+        }
+    }
+}
+
+// 3. Labio superior redondeado + faldón exterior 100% liso (sin asomos de malla)
+module labio_y_faldon_exterior() {
+    r_medio         = (r_int + r_ext_acabado) / 2;
+    ancho_labio     = r_ext_acabado - r_int;
+    z_inicio_faldon = altura - 2.4 - faldon_ext_h;
+    
+    union() {
+        // Tapa anular sólida que sella por completo la parte superior de la malla
+        translate([0, 0, z_top_red - 0.4])
+            difference() {
+                cylinder(h = (altura - 2.4) - (z_top_red - 0.4), r = r_ext_acabado, $fn = 120);
+                translate([0, 0, -0.5])
+                    cylinder(h = 6.0, r = r_int, $fn = 120);
+            }
+            
+        // Aro redondeado superior continuo para apoyar ambos labios
+        translate([0, 0, altura - 2.4])
+            rotate_extrude($fn = 120)
+                translate([r_medio, 0, 0])
+                    scale([ancho_labio / 4.8, 1.0])
+                        circle(r = 2.4, $fn = 40);
+                        
+        // Faldón exterior liso envolvente (radio exterior r_ext_acabado)
+        translate([0, 0, z_inicio_faldon])
+            difference() {
+                cylinder(h = faldon_ext_h, r = r_ext_acabado, $fn = 120);
+                translate([0, 0, -0.5])
+                    cylinder(h = faldon_ext_h + 1.0, r = r_ext_acabado - grosor_faldon, $fn = 120);
+            }
+            
+        // Chaflán redondeado suave en el borde inferior del faldón
+        translate([0, 0, z_inicio_faldon])
+            rotate_extrude($fn = 120)
+                translate([r_ext_acabado - (grosor_faldon / 2), 0, 0])
+                    circle(r = grosor_faldon / 2, $fn = 24);
+    }
+}
+
+// 4. Asa espacial ergonómica (3 dedos + sección estrecha)
+module asa_ergonomica_3dedos() {
+    pasos = asa_z_sup - asa_z_inf;
+    ang_cen = (asa_col_cen / celdas_circ) * 360;
+    
+    function nodos_asa(s) =
+        let(
+            w = (asa_z_inf + s) / celdas_alt,
+            t = s / pasos,
+            perfil = pow(sin(t * 180), 0.42),
+            factor_ancho = 1.0 + 0.55 * pow(cos((t - 0.5) * 180), 4),
+            semi_ancho = (ancho_agarre * factor_ancho) / 2,
+            r_ext = r_ext_acabado + asa_saliente * perfil,
+            r_in  = r_ext_acabado + (asa_saliente - fondo_agarre) * pow(sin(t * 180), 0.52),
+            z = z_base_red + w * (z_top_red - z_base_red),
+            dx_ext = r_ext * cos(ang_cen),
+            dy_ext = r_ext * sin(ang_cen),
+            dx_in  = r_in  * cos(ang_cen),
+            dy_in  = r_in  * sin(ang_cen),
+            nx = -sin(ang_cen),
+            ny =  cos(ang_cen)
+        )
+        [
+            [dx_ext + nx * semi_ancho, dy_ext + ny * semi_ancho, z],
+            [dx_ext - nx * semi_ancho, dy_ext - ny * semi_ancho, z],
+            [dx_in,                    dy_in,                    z]
+        ];
+
+    for (s = [0 : pasos]) {
+        curr = nodos_asa(s);
+        w_curr = (asa_z_inf + s) / celdas_alt;
+        
+        barra(curr[0], curr[1], grosor_asa);
+        barra(curr[0], curr[2], grosor_asa * 0.95);
+        barra(curr[1], curr[2], grosor_asa * 0.95);
+        
+        if (s <= 1 || s >= pasos - 1) {
+            u_izq = (asa_col_cen - 1.0) / celdas_circ;
+            u_der = (asa_col_cen + 1.0) / celdas_circ;
+            u_cen = asa_col_cen / celdas_circ;
+            
+            anc_ext_l = map_cyl(u_izq, 1.0,  w_curr);
+            anc_ext_r = map_cyl(u_der, 1.0,  w_curr);
+            anc_mid_c = map_cyl(u_cen, 0.66, w_curr);
+            anc_in_c  = map_cyl(u_cen, 0.33, w_curr);
+            
+            barra(curr[0], anc_ext_l, grosor_asa);
+            barra(curr[1], anc_ext_r, grosor_asa);
+            barra(curr[2], anc_mid_c, grosor_asa);
+            barra(curr[2], anc_in_c,  grosor_barra * 1.15);
+            barra(curr[0], anc_mid_c, grosor_barra * 1.15);
+            barra(curr[1], anc_mid_c, grosor_barra * 1.15);
+        }
+        
+        if (s > 0) {
+            prev = nodos_asa(s - 1);
+            
+            barra(prev[0], curr[0], grosor_asa);
+            barra(prev[1], curr[1], grosor_asa);
+            barra(prev[2], curr[2], grosor_asa);
+            
+            barra(prev[0], curr[1], grosor_barra);
+            barra(prev[1], curr[0], grosor_barra);
+            barra(prev[0], curr[2], grosor_barra);
+            barra(prev[2], curr[0], grosor_barra);
+            barra(prev[1], curr[2], grosor_barra);
+            barra(prev[2], curr[1], grosor_barra);
+        }
+    }
+}
+
+// --- Ensamblaje final ---
+union() {
+    vaso_interior();
+    nucleo_celular();
+    labio_y_faldon_exterior();
+    asa_ergonomica_3dedos();
+}
