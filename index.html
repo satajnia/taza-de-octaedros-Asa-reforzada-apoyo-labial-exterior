@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Taza Estructural Octet-Truss V2 — Asa Reforzada y Faldón Labial</title>
+  <title>Taza Estructural Octet-Truss V2.2 — Ergonomía 3 Dedos y Labio Limpio</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fuente Inter -->
@@ -60,23 +60,23 @@
   </style>
 </head>
 <body>
-  <!-- Lienzo 3D a pantalla completa -->
+  <!-- Lienzo 3D -->
   <div id="canvas-container"></div>
 
   <!-- Cabecera superior izquierda -->
   <header class="fixed top-4 left-4 z-10 max-w-sm pointer-events-none">
     <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-2xl p-4 shadow-2xl pointer-events-auto">
       <div class="flex items-center gap-2 flex-wrap">
-        <div class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
         <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">
-          Taza Octet-Truss V2
+          Taza Octet-Truss V2.2
         </h1>
         <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30">
-          Asa 4-Cordones + Faldón Labial
+          Labio Liso + Asa 3 Dedos
         </span>
       </div>
       <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
-        Núcleo cilíndrico de <strong>3 pisos</strong> (32×3×13), faldón exterior liso de <strong>16 mm</strong> para apoyo labial cómodo y asa de doble celosía anclada hasta el 1.º piso interior.
+        Malla recortada bajo el labio (<code>z_top = 92.8 mm</code>) y envuelta por faldón exterior liso (<strong>15 mm</strong>) sin protrusiones. Asa triangular estrecha (<code>11.5 × 8.5 mm</code>) con claro libre de <strong>62 × 26 mm</strong>.
       </p>
     </div>
   </header>
@@ -86,17 +86,42 @@
     id="toggle-ui-btn"
     class="fixed top-4 right-4 z-20 sm:hidden bg-slate-900/90 backdrop-blur-md border border-slate-700 text-slate-100 p-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-1.5"
   >
-    <span>Controles V2</span>
+    <span>Controles V2.2</span>
     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
     </svg>
   </button>
 
-  <!-- Panel lateral colapsable de laboratorio -->
+  <!-- Panel lateral colapsable -->
   <aside
     id="controls-panel"
     class="fixed top-16 sm:top-4 right-4 z-10 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-5.5rem)] overflow-y-auto custom-scroll bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-2xl p-4 shadow-2xl transition-all duration-200 hidden sm:block"
   >
+    <!-- Vistas rápidas de inspección -->
+    <div class="mb-3.5">
+      <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+        Inspección de Correcciones V2.2
+      </label>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          id="inspect-lip-btn"
+          class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-sky-600/90 hover:bg-sky-500 text-white shadow transition flex items-center justify-center gap-1.5"
+        >
+          <span>Verificar Labio Liso</span>
+        </button>
+        <button
+          id="inspect-handle-btn"
+          class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white shadow transition flex items-center justify-center gap-1.5"
+        >
+          <span>Vista Asa 3 Dedos</span>
+        </button>
+      </div>
+      <label class="flex items-center justify-between p-2 mt-2 rounded-xl bg-indigo-950/40 border border-indigo-500/30 hover:bg-indigo-950/60 cursor-pointer transition">
+        <span class="text-xs font-medium text-indigo-200">Mostrar guía visual 3 dedos</span>
+        <input id="toggle-fingers" type="checkbox" checked class="w-4 h-4 accent-indigo-400 rounded cursor-pointer" />
+      </label>
+    </div>
+
     <!-- Selector de Material -->
     <div class="mb-3.5">
       <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
@@ -117,17 +142,17 @@
         </button>
       </div>
       <p id="mat-desc" class="text-[11px] text-slate-400 mt-1.5 leading-snug">
-        Rígido (~50 MPa). Carga axial máx. ~235 kg; ablanda >55 °C. Ideal para calibración.
+        Rígido (~50 MPa, E=3.5 GPa). Carga axial máx. ~240 kg; ablanda >55 °C.
       </p>
     </div>
 
-    <!-- Altura del Faldón Labial Exterior (0 a 25 mm) -->
+    <!-- Altura del Faldón Labial Exterior -->
     <div class="mb-3.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
       <div class="flex justify-between items-center mb-1.5">
         <label for="skirt-slider" class="text-xs font-semibold text-slate-200">
           Faldón Labial Exterior
         </label>
-        <span id="skirt-value" class="text-xs font-mono font-bold text-emerald-400">16 mm (1.6 cm)</span>
+        <span id="skirt-value" class="text-xs font-mono font-bold text-emerald-400">15 mm (1.5 cm)</span>
       </div>
       <input
         id="skirt-slider"
@@ -135,41 +160,40 @@
         min="0"
         max="25"
         step="1"
-        value="16"
+        value="15"
         class="w-full"
       />
       <p class="text-[11px] text-slate-400 mt-1">
-        Banda lisa con chaflán inferior suave donde apoya el labio exterior al beber.
+        Radio exterior <code>49.62 mm</code>: cubre al 100% las esferas de los nodos externos.
       </p>
     </div>
 
-    <!-- Ensayo de Carga Vertical y Tracción en Asa -->
+    <!-- Simulador de Carga Vertical y Tracción en Asa -->
     <div class="mb-3.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800 space-y-3">
       <div>
         <div class="flex justify-between items-center mb-1">
           <label for="axial-slider" class="text-xs font-semibold text-slate-200">
-            Compresión Vertical (Tapa)
+            Carga Vertical (Compresión)
           </label>
           <span id="axial-value" class="text-xs font-mono font-bold text-sky-400">0 kg</span>
         </div>
-        <input id="axial-slider" type="range" min="0" max="360" step="5" value="0" class="w-full" />
+        <input id="axial-slider" type="range" min="0" max="300" step="5" value="0" class="w-full" />
       </div>
 
       <div>
         <div class="flex justify-between items-center mb-1">
           <label for="handle-load-slider" class="text-xs font-semibold text-slate-200">
-            Tracción Asa Reforzada
+            Tracción en Asa (3 Dedos)
           </label>
           <span id="handle-load-value" class="text-xs font-mono font-bold text-amber-400">0 kg</span>
         </div>
-        <input id="handle-load-slider" type="range" min="0" max="150" step="5" value="0" class="w-full" />
+        <input id="handle-load-slider" type="range" min="0" max="120" step="5" value="0" class="w-full" />
       </div>
 
-      <!-- Barra de escala térmica -->
       <div>
-        <div class="h-1.5 w-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 via-yellow-400 to-rose-500"></div>
+        <div class="h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500"></div>
         <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
-          <span>Reposo</span>
+          <span>Seguro</span>
           <span>50% Elástico</span>
           <span>Límite</span>
         </div>
@@ -179,33 +203,33 @@
         <button data-axial="0" data-handle="0" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
           Reposo
         </button>
-        <button data-axial="90" data-handle="35" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">
+        <button data-axial="85" data-handle="30" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">
           Uso Severo
         </button>
-        <button data-axial="280" data-handle="115" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">
+        <button data-axial="240" data-handle="85" class="preset-btn py-1.5 px-2 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">
           Test Límite
         </button>
       </div>
     </div>
 
-    <!-- Corte Transversal (Cross-Section) -->
+    <!-- Corte Transversal (0% a 50%) -->
     <div class="mb-3.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
       <div class="flex justify-between items-center mb-1.5">
         <label for="clip-slider" class="text-xs font-semibold text-slate-200">
           Corte Transversal (Sección)
         </label>
-        <span id="clip-value" class="text-xs font-mono font-semibold text-amber-400">Completa</span>
+        <span id="clip-value" class="text-xs font-mono font-semibold text-amber-400">0% (Completa)</span>
       </div>
-      <input id="clip-slider" type="range" min="0" max="100" value="0" class="w-full" />
+      <input id="clip-slider" type="range" min="0" max="50" step="1" value="0" class="w-full" />
       <p class="text-[11px] text-slate-400 mt-1">
-        Inspecciona el anclaje del asa hasta el 1.º piso interior y el faldón labial.
+        Corta hasta el plano medio (50%) para verificar el sellado superior y anclaje del asa.
       </p>
     </div>
 
-    <!-- Visibilidad de Subconjuntos -->
+    <!-- Subconjuntos Estructurales -->
     <div class="mb-3.5 space-y-1.5">
       <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
-        Subconjuntos Estructurales
+        Capas Visibles
       </span>
       <label class="flex items-center justify-between p-2 rounded-xl bg-slate-800/40 hover:bg-slate-800/70 cursor-pointer transition">
         <span class="text-xs font-medium text-slate-200">Vaso interior + Labio + Faldón</span>
@@ -216,12 +240,12 @@
         <input id="toggle-lattice" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
       </label>
       <label class="flex items-center justify-between p-2 rounded-xl bg-slate-800/40 hover:bg-slate-800/70 cursor-pointer transition">
-        <span class="text-xs font-medium text-slate-200">Asa 4-Cordones + Raíces</span>
+        <span class="text-xs font-medium text-slate-200">Asa Triangular V2.2</span>
         <input id="toggle-handle" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
       </label>
     </div>
 
-    <!-- Exportación OpenSCAD V2 + Cámara -->
+    <!-- Exportación OpenSCAD V2.2 + Cámara -->
     <div class="space-y-2 pt-2 border-t border-slate-800">
       <button
         id="download-scad-btn"
@@ -230,7 +254,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
         </svg>
-        <span>Descargar Código OpenSCAD V2 (.scad)</span>
+        <span>Descargar taza_octet_v2_2_labio_limpio.scad</span>
       </button>
 
       <div class="grid grid-cols-2 gap-2">
@@ -256,57 +280,64 @@
     <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-3 shadow-2xl pointer-events-auto">
       <div class="grid grid-cols-4 gap-3 sm:gap-6 text-center">
         <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Carga Axial Máx.</div>
-          <div id="stat-axial-max" class="text-xs sm:text-base font-bold text-emerald-400 font-mono">~235 kg</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Resistencia Axial</div>
+          <div id="stat-axial-max" class="text-xs sm:text-base font-bold text-emerald-400 font-mono">~240 kg</div>
         </div>
         <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Tracción Asa V2</div>
-          <div id="stat-handle-max" class="text-xs sm:text-base font-bold text-amber-400 font-mono">~95 kg</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Resistencia Asa</div>
+          <div id="stat-handle-max" class="text-xs sm:text-base font-bold text-amber-400 font-mono">~85 kg</div>
         </div>
         <div>
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Seguridad Global</div>
-          <div id="stat-fos" class="text-xs sm:text-base font-bold text-sky-400 font-mono">∞ (Reposo)</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Claro Libre Asa</div>
+          <div id="stat-clearance" class="text-xs sm:text-base font-bold text-indigo-300 font-mono">62×26 mm</div>
         </div>
         <div>
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Masa Estimada</div>
-          <div id="stat-mass" class="text-xs sm:text-base font-bold text-white font-mono">142 g</div>
+          <div id="stat-mass" class="text-xs sm:text-base font-bold text-white font-mono">144 g</div>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Notificación flotante no intrusiva -->
+  <!-- Notificación flotante -->
   <div
     id="toast-banner"
     class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 border border-emerald-500/50 text-emerald-300 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-300"
   >
-    Archivo taza_octet_v2_reforzada.scad generado y descargado.
+    Archivo taza_octet_v2_2_labio_limpio.scad descargado.
   </div>
 
   <script>
     /**
-     * SIMULADOR 3D TAZA ESTRUCTURAL OCTET-TRUSS V2
-     * - Vaso interior estanco (r_int = 36 mm, altura = 96 mm, piel = 1.4 mm)
-     * - Núcleo celular Octet-Truss cilíndrico (32 columnas × 3 pisos radiales × 13 pisos verticales)
-     * - Labio superior ergonómico redondeado (toroide) + Faldón exterior liso regulable (0-25 mm)
-     *   con chaflán inferior suave.
-     * - Asa espacial de doble celosía reforzada (4 cordones principales, sección cajón triangulada
-     *   con cruces de San Andrés y cartelas profundas hasta el 1.º piso interior v = 0.33).
+     * SIMULADOR 3D TAZA ESTRUCTURAL OCTET-TRUSS V2.2
+     * Coincide al milímetro con taza_octet_v2_2_labio_limpio.scad:
+     *  - r_int = 36.0 mm | altura = 98.0 mm | grosor_piel = 1.4 mm
+     *  - r_base_red = 36.0 + 1.4 - 0.35 = 37.05 mm
+     *  - espesor_red = 11.4 mm -> r_eje_ext = 48.45 mm
+     *  - z_base_red = 1.4 mm | z_top_red = 98.0 - 5.2 = 92.8 mm (ningún nodo asoma por arriba)
+     *  - r_ext_acabado = 48.45 + 0.62 + 0.55 = 49.62 mm (cubre 100% los nodos exteriores)
+     *  - Faldón exterior liso (15 mm por defecto) con grosor 1.5 mm y chaflán inferior redondeado
+     *  - Asa ergonómica V2.2 de 3 cordones (sección triangular estrecha 11.5 x 8.5 mm,
+     *    perfil en D abierta entre piso 1 y piso 11, claro libre ~62 x 26 mm para 3 dedos,
+     *    anclajes profundos a 1º y 2º piso interior).
      */
 
     let scene, camera, renderer, controls;
     let mugGroup, linerMesh, latticeInstancedMesh, handleInstancedMesh, nodeInstancedMesh;
-    let axialPlateMesh, handleLoadArrow;
+    let fingerGuideGroup, axialPlateMesh, handleLoadArrow;
     let clippingPlane;
 
+    // Transición suave de cámara
+    let cameraAnim = null;
+
     // Colecciones geométricas para deformación y mapa de calor
-    let latticeStruts = []; // { p1, p2, layerRatio, heightRatio, isHandleAnchorZone }
-    let handleStruts = [];  // { p1, p2, weight, isRoot }
-    let nodePoints = [];    // { pos, isHandle, weight }
+    let latticeStruts = [];
+    let handleStruts = [];
+    let nodePoints = [];
 
     // Estado activo
     let currentMaterial = 'pla';
-    let skirtHeightMm = 16;
+    let skirtHeightMm = 15;
     let axialLoadKg = 0;
     let handleLoadKg = 0;
     let isAutoRotating = false;
@@ -314,114 +345,161 @@
     const MATERIALS = {
       pla: {
         name: 'PLA (Prototipo)',
-        axialMaxKg: 235,
-        handleMaxKg: 95,
-        baseMassGrams: 132,
-        desc: 'Rígido (~50 MPa). Carga axial máx. ~235 kg; ablanda >55 °C. Ideal para calibración.',
+        density: 1.24,
+        modulusGPa: 3.5,
+        axialMaxKg: 240,
+        handleMaxKg: 85,
+        baseMassGrams: 134,
+        desc: 'Rígido (~50 MPa, E=3.5 GPa). Carga axial máx. ~240 kg; ablanda >55 °C.',
         linerHex: 0x1e293b
       },
       nylon: {
         name: 'Nailon PA12',
-        axialMaxKg: 310,
-        handleMaxKg: 125,
-        baseMassGrams: 108,
-        desc: 'Tenacidad industrial (~310 kg axial, ~125 kg en asa). Soporta agua hirviendo e impactos.',
+        density: 1.01,
+        modulusGPa: 1.7,
+        axialMaxKg: 315,
+        handleMaxKg: 115,
+        baseMassGrams: 109,
+        desc: 'Tenacidad industrial (~315 kg axial, ~115 kg en asa, E=1.7 GPa). Resiste agua hirviendo.',
         linerHex: 0x0f172a
       }
     };
 
-    // Parámetros geométricos en unidades 3D (1 unidad = 10 mm)
+    // Dimensiones exactas en unidades 3D (1 unidad = 10 mm)
     const GEOM = {
       rInt: 3.60,          // 36.0 mm
-      wallThickness: 0.14, // 1.4 mm
-      coreThickness: 1.14, // 11.4 mm (3 capas de 3.8 mm)
-      height: 9.60,        // 96.0 mm
+      height: 9.80,        // 98.0 mm
+      grosorPiel: 0.14,    // 1.4 mm
+      grosorBarra: 0.124,  // 1.24 mm diámetro
+      grosorFaldon: 0.15,  // 1.5 mm
       circCells: 32,       // 32 columnas
       radLayers: 3,        // 3 pisos radiales
-      vertCells: 13,       // 13 pisos verticales
-      strutRadius: 0.062,  // 1.24 mm diámetro
-      handleRadius: 0.0825 // 1.65 mm diámetro (+33%)
+      vertCells: 14,       // 14 pisos verticales
+      espesorRed: 1.14,    // 11.4 mm
+      asaColCen: 1.5,      // Eje angular del asa
+      asaZInf: 1,          // Piso inferior
+      asaZSup: 11,         // Piso superior
+      asaSaliente: 3.40,   // 34.0 mm proyección radial
+      anchoAgarre: 1.15,   // 11.5 mm ancho ergonómico
+      fondoAgarre: 0.85,   // 8.5 mm profundidad radial
+      grosorAsa: 0.160     // 1.60 mm cordones principales
     };
 
-    const rBaseRed = GEOM.rInt + GEOM.wallThickness - 0.03;
-    const zBaseRed = GEOM.wallThickness;
-    const zTopRed = GEOM.height - 0.40;
-    const rExtTotal = rBaseRed + GEOM.coreThickness; // 4.85 (48.5 mm)
+    const rBaseRed = GEOM.rInt + GEOM.grosorPiel - 0.035; // 3.705 (37.05 mm)
+    const zBaseRed = GEOM.grosorPiel;                      // 0.140 (1.40 mm)
+    const zTopRed = GEOM.height - 0.52;                    // 9.280 (92.80 mm)
+    const rEjeExt = rBaseRed + GEOM.espesorRed;            // 4.845 (48.45 mm)
+    const rExtAcabado = rEjeExt + (GEOM.grosorBarra / 2) + 0.055; // 4.962 (49.62 mm)
 
     /**
      * Mapeo cilíndrico conforme (u, v, w) -> Vector3 en Three.js (Y vertical)
      */
     function mapCyl(u, v, w) {
       const ang = u * Math.PI * 2;
-      const r = rBaseRed + v * GEOM.coreThickness;
+      const r = rBaseRed + v * GEOM.espesorRed;
       const y = zBaseRed + w * (zTopRed - zBaseRed);
       return new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang));
     }
 
     /**
-     * Construye o actualiza la geometría de revolución (LatheGeometry) del vaso interior,
-     * labio superior redondeado (toroide) y faldón exterior liso con chaflán inferior suave.
+     * Construye el perfil de revolución (LatheGeometry) del vaso interior,
+     * la tapa anular superior que sella los nodos superiores, el toroide redondeado
+     * del labio y el faldón exterior liso con chaflán inferior suave.
      */
     function buildLinerAndSkirtGeometry(skirtMm) {
-      const skirtH = skirtMm / 10.0; // Convertir mm a unidades 3D
-      const grosorFaldon = 0.13;     // 1.3 mm
-      const rOuterSkirt = rExtTotal + 0.035;
-      const rInnerSkirt = rOuterSkirt - grosorFaldon;
+      const skirtH = skirtMm / 10.0;
+      const grosorFaldon = GEOM.grosorFaldon;
+      const rInnerSkirt = rExtAcabado - grosorFaldon;
       const yTop = GEOM.height;
-      const ySkirtBottom = Math.max(GEOM.wallThickness + 0.2, yTop - 0.22 - skirtH);
+      const yLipCenter = yTop - 0.24;
+      const ySkirtBottom = Math.max(GEOM.grosorPiel + 0.2, yLipCenter - skirtH);
 
       const pts = [];
-      // Centro de la base inferior -> borde exterior inferior
+      // 1. Base sólida y pared exterior del vaso interior
       pts.push(new THREE.Vector2(0.0, 0.0));
-      pts.push(new THREE.Vector2(rExtTotal, 0.0));
-      pts.push(new THREE.Vector2(rExtTotal, GEOM.wallThickness + 0.12));
-      pts.push(new THREE.Vector2(GEOM.rInt + GEOM.wallThickness, GEOM.wallThickness + 0.12));
+      pts.push(new THREE.Vector2(rEjeExt, 0.0));
+      pts.push(new THREE.Vector2(rEjeExt, GEOM.grosorPiel + 0.10));
+      pts.push(new THREE.Vector2(GEOM.rInt + GEOM.grosorPiel, GEOM.grosorPiel + 0.10));
 
-      // Pared externa del vaso interior estanco hasta la corona superior
-      pts.push(new THREE.Vector2(GEOM.rInt + GEOM.wallThickness, zTopRed - 0.05));
-      pts.push(new THREE.Vector2(rInnerSkirt, zTopRed - 0.05));
+      // 2. Sube hasta el techo de la malla (zTopRed - 0.04)
+      pts.push(new THREE.Vector2(GEOM.rInt + GEOM.grosorPiel, zTopRed - 0.04));
 
+      // 3. Tapa anular sólida horizontal que sella 100% por encima de los nodos superiores
+      pts.push(new THREE.Vector2(rInnerSkirt, zTopRed - 0.04));
+
+      // 4. Faldón exterior liso envolvente (radio exterior rExtAcabado = 49.62 mm)
       if (skirtH > 0.05) {
-        // Baja por la cara interna del faldón exterior
-        pts.push(new THREE.Vector2(rInnerSkirt, ySkirtBottom + 0.06));
-        // Chaflán inferior redondeado suave (6 segmentos)
-        const chamferR = 0.065;
-        const cX = rOuterSkirt - chamferR;
-        const cY = ySkirtBottom + chamferR;
-        for (let a = 0; a <= 6; a++) {
-          const theta = -Math.PI + (a / 6) * Math.PI; // De izquierda (-PI) pasando por abajo (-PI/2) hasta derecha (0)
-          pts.push(new THREE.Vector2(cX + Math.cos(theta) * chamferR, cY + Math.sin(theta) * chamferR));
+        pts.push(new THREE.Vector2(rInnerSkirt, ySkirtBottom + grosorFaldon * 0.5));
+        // Chaflán inferior semicircular suave (radio = grosorFaldon / 2)
+        const chamR = grosorFaldon * 0.5;
+        const cX = rExtAcabado - chamR;
+        const cY = ySkirtBottom + chamR;
+        for (let a = 0; a <= 8; a++) {
+          const theta = -Math.PI + (a / 8) * Math.PI;
+          pts.push(new THREE.Vector2(cX + Math.cos(theta) * chamR, cY + Math.sin(theta) * chamR));
         }
-        // Sube por la cara exterior lisa del faldón labial
-        pts.push(new THREE.Vector2(rOuterSkirt, yTop - 0.22));
+        pts.push(new THREE.Vector2(rExtAcabado, yLipCenter));
       } else {
-        pts.push(new THREE.Vector2(rOuterSkirt, yTop - 0.22));
+        pts.push(new THREE.Vector2(rExtAcabado, zTopRed - 0.04));
+        pts.push(new THREE.Vector2(rExtAcabado, yLipCenter));
       }
 
-      // Toroide redondeado del labio superior ergonómico (12 segmentos)
-      const rMedio = (GEOM.rInt + rOuterSkirt) * 0.5;
-      const halfWidth = (rOuterSkirt - GEOM.rInt) * 0.5;
+      // 5. Toroide redondeado superior continuo (apoyo para ambos labios)
+      const rMedio = (GEOM.rInt + rExtAcabado) * 0.5;
+      const halfWidth = (rExtAcabado - GEOM.rInt) * 0.5;
       const lipHeight = 0.24;
-      const lipCenterY = yTop - 0.22;
 
-      for (let s = 1; s <= 12; s++) {
-        const phi = (s / 12) * Math.PI; // De 0 (exterior) a PI (interior)
+      for (let s = 1; s <= 14; s++) {
+        const phi = (s / 14) * Math.PI;
         const lx = rMedio + Math.cos(phi) * halfWidth;
-        const ly = lipCenterY + Math.sin(phi) * lipHeight;
+        const ly = yLipCenter + Math.sin(phi) * lipHeight;
         pts.push(new THREE.Vector2(lx, ly));
       }
 
-      // Baja por la pared interior lisa del vaso hasta el fondo
-      pts.push(new THREE.Vector2(GEOM.rInt, GEOM.wallThickness));
-      pts.push(new THREE.Vector2(0.0, GEOM.wallThickness));
+      // 6. Pared interior lisa del vaso hasta el fondo
+      pts.push(new THREE.Vector2(GEOM.rInt, GEOM.grosorPiel));
+      pts.push(new THREE.Vector2(0.0, GEOM.grosorPiel));
 
-      return new THREE.LatheGeometry(pts, 112);
+      return new THREE.LatheGeometry(pts, 120);
     }
 
     /**
-     * Genera la estructura completa de la Taza V2
+     * Calcula los 3 nodos de una sección del asa ergonómica V2.2
      */
-    function buildMugV2() {
+    function getHandleSectionNodes(s) {
+      const pasos = GEOM.asaZSup - GEOM.asaZInf;
+      const angCen = (GEOM.asaColCen / GEOM.circCells) * Math.PI * 2;
+      const w = (GEOM.asaZInf + s) / GEOM.vertCells;
+      const t = s / pasos;
+
+      // Perfil en D abierta: sube rápido en los extremos para claro libre de ~62 x 26 mm
+      const perfil = Math.pow(Math.sin(t * Math.PI), 0.42);
+      const factorAncho = 1.0 + 0.55 * Math.pow(Math.cos((t - 0.5) * Math.PI), 4);
+      const semiAncho = (GEOM.anchoAgarre * factorAncho) * 0.5;
+
+      const rExt = rExtAcabado + GEOM.asaSaliente * perfil;
+      const rIn  = rExtAcabado + (GEOM.asaSaliente - GEOM.fondoAgarre) * Math.pow(Math.sin(t * Math.PI), 0.52);
+      const y = zBaseRed + w * (zTopRed - zBaseRed);
+
+      const dxExt = rExt * Math.cos(angCen);
+      const dzExt = rExt * Math.sin(angCen);
+      const dxIn  = rIn  * Math.cos(angCen);
+      const dzIn  = rIn  * Math.sin(angCen);
+
+      const nx = -Math.sin(angCen);
+      const nz =  Math.cos(angCen);
+
+      return [
+        new THREE.Vector3(dxExt + nx * semiAncho, y, dzExt + nz * semiAncho), // [0] Cordón exterior izq
+        new THREE.Vector3(dxExt - nx * semiAncho, y, dzExt - nz * semiAncho), // [1] Cordón exterior der
+        new THREE.Vector3(dxIn,                   y, dzIn)                    // [2] Cordón interior centrado (apoyo dedos)
+      ];
+    }
+
+    /**
+     * Construye toda la geometría 3D de la Taza V2.2
+     */
+    function buildMugV22() {
       mugGroup = new THREE.Group();
       mugGroup.position.y = -GEOM.height * 0.5;
       scene.add(mugGroup);
@@ -429,7 +507,7 @@
       // 1. Vaso interior + Labio + Faldón exterior
       const linerMat = new THREE.MeshStandardMaterial({
         color: MATERIALS[currentMaterial].linerHex,
-        roughness: 0.32,
+        roughness: 0.30,
         metalness: 0.18,
         clippingPlanes: [clippingPlane],
         clipShadows: true,
@@ -439,12 +517,12 @@
       linerMesh = new THREE.Mesh(buildLinerAndSkirtGeometry(skirtHeightMm), linerMat);
       mugGroup.add(linerMesh);
 
-      // 2. Núcleo celular Octet-Truss de 3 capas (32 × 3 × 13)
+      // 2. Núcleo celular Octet-Truss (32 × 3 × 14)
       latticeStruts = [];
       const nodeMap = new Map();
 
       function registerNode(v, isHandle, weight) {
-        const key = `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}`;
+        const key = `${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}`;
         if (!nodeMap.has(key)) {
           nodeMap.set(key, { pos: v.clone(), isHandle, weight });
         }
@@ -462,8 +540,6 @@
         const u0 = i / circCells;
         const u1 = (i + 1) / circCells;
         const um = (i + 0.5) / circCells;
-
-        // Zona de anclaje del asa (columnas 0..2 y adyacentes)
         const isHandleAnchorZone = i <= 3 || i >= circCells - 1;
 
         for (let j = 0; j < radLayers; j++) {
@@ -487,7 +563,6 @@
             const cIn  = mapCyl(um, v0, wm); const cOut = mapCyl(um, v1, wm);
             const cL   = mapCyl(u0, vm, wm); const cR   = mapCyl(u1, vm, wm);
 
-            // Pirámides de caras
             addLatticeBar(p000, cIn, layerRatio, heightRatio, isHandleAnchorZone);
             addLatticeBar(p100, cIn, layerRatio, heightRatio, isHandleAnchorZone);
             addLatticeBar(p001, cIn, layerRatio, heightRatio, isHandleAnchorZone);
@@ -508,7 +583,6 @@
             addLatticeBar(p101, cR, layerRatio, heightRatio, isHandleAnchorZone);
             addLatticeBar(p111, cR, layerRatio, heightRatio, isHandleAnchorZone);
 
-            // Octaedro interior
             addLatticeBar(cIn, cBot, layerRatio, heightRatio, isHandleAnchorZone);
             addLatticeBar(cOut, cBot, layerRatio, heightRatio, isHandleAnchorZone);
             addLatticeBar(cL, cBot, layerRatio, heightRatio, isHandleAnchorZone);
@@ -522,102 +596,61 @@
         }
       }
 
-      // 3. Asa espacial de doble celosía reforzada (4 cordones + anclaje profundo a 3 pisos)
+      // 3. Asa espacial ergonómica V2.2 (3 cordones triangulados + cartelas profundas)
       handleStruts = [];
-      const asaColIni = 0;
-      const asaColSpan = 3;
-      const asaZInf = 2;
-      const asaZSup = 10;
-      const asaSaliente = 3.0; // 30 mm
-      const pasos = asaZSup - asaZInf;
+      const pasos = GEOM.asaZSup - GEOM.asaZInf;
 
-      const uIzq = asaColIni / circCells;
-      const uDer = (asaColIni + asaColSpan) / circCells;
-      const uC1  = (asaColIni + 1) / circCells;
-      const uC2  = (asaColIni + 2) / circCells;
-
-      function addHandleBar(a, b, weight, isRoot) {
-        handleStruts.push({ p1: a, p2: b, weight, isRoot });
+      function addHandleBar(a, b, weight) {
+        handleStruts.push({ p1: a, p2: b, weight });
         registerNode(a, true, weight);
         registerNode(b, true, weight);
       }
 
       for (let s = 0; s <= pasos; s++) {
-        const wCurr = (asaZInf + s) / vertCells;
+        const curr = getHandleSectionNodes(s);
+        const wCurr = (GEOM.asaZInf + s) / vertCells;
         const t = s / pasos;
-        const perfil = Math.sin(t * Math.PI);
-
-        const rExtAsa = rExtTotal + asaSaliente * Math.pow(perfil, 0.72);
-        const rIntAsa = rExtTotal + (asaSaliente - 0.95) * Math.pow(perfil, 0.85);
-        const yCurr = zBaseRed + wCurr * (zTopRed - zBaseRed);
-
-        // Coordenadas de los 4 cordones principales (Y vertical en Three.js)
-        const nExtL = new THREE.Vector3(rExtAsa * Math.cos(uIzq * Math.PI * 2), yCurr, rExtAsa * Math.sin(uIzq * Math.PI * 2));
-        const nExtR = new THREE.Vector3(rExtAsa * Math.cos(uDer * Math.PI * 2), yCurr, rExtAsa * Math.sin(uDer * Math.PI * 2));
-        const nInL  = new THREE.Vector3(rIntAsa * Math.cos(uC1  * Math.PI * 2), yCurr, rIntAsa * Math.sin(uC1  * Math.PI * 2));
-        const nInR  = new THREE.Vector3(rIntAsa * Math.cos(uC2  * Math.PI * 2), yCurr, rIntAsa * Math.sin(uC2  * Math.PI * 2));
-
-        // Concentración de esfuerzos en raíces (extremos superior e inferior del asa)
         const rootProximity = Math.abs(t - 0.5) * 2;
         const wStress = 0.45 + 0.55 * rootProximity;
 
-        // Marcos transversales + Cruz de San Andrés anti-torsión
-        addHandleBar(nExtL, nExtR, wStress, false);
-        addHandleBar(nInL,  nInR,  wStress, false);
-        addHandleBar(nExtL, nInL,  wStress * 0.95, false);
-        addHandleBar(nExtR, nInR,  wStress * 0.95, false);
-        addHandleBar(nExtL, nInR,  wStress * 0.9, false);
-        addHandleBar(nExtR, nInL,  wStress * 0.9, false);
+        // Triángulo transversal estrecho (11.5 x 8.5 mm)
+        addHandleBar(curr[0], curr[1], wStress);
+        addHandleBar(curr[0], curr[2], wStress * 0.95);
+        addHandleBar(curr[1], curr[2], wStress * 0.95);
 
-        // Cartelas de anclaje profundo (penetran hasta v = 0.33, primer piso interior)
-        if (s <= 2 || s >= pasos - 2) {
+        // Cartelas de anclaje profundo en raíces superior e inferior (s=0,1 y s=pasos-1,pasos)
+        if (s <= 1 || s >= pasos - 1) {
+          const uIzq = (GEOM.asaColCen - 1.0) / circCells;
+          const uDer = (GEOM.asaColCen + 1.0) / circCells;
+          const uCen = GEOM.asaColCen / circCells;
+
           const ancExtL = mapCyl(uIzq, 1.0,  wCurr);
           const ancExtR = mapCyl(uDer, 1.0,  wCurr);
-          const ancMid1 = mapCyl(uC1,  0.66, wCurr);
-          const ancMid2 = mapCyl(uC2,  0.66, wCurr);
-          const ancIn1  = mapCyl(uC1,  0.33, wCurr);
-          const ancIn2  = mapCyl(uC2,  0.33, wCurr);
+          const ancMidC = mapCyl(uCen, 0.66, wCurr); // Penetra al 2º piso
+          const ancInC  = mapCyl(uCen, 0.33, wCurr); // Penetra al 1º piso
 
-          addHandleBar(nExtL, ancExtL, 1.0, true);
-          addHandleBar(nExtR, ancExtR, 1.0, true);
-          addHandleBar(nInL,  ancMid1, 0.95, true);
-          addHandleBar(nInR,  ancMid2, 0.95, true);
-          addHandleBar(nInL,  ancIn1,  0.88, true);
-          addHandleBar(nInR,  ancIn2,  0.88, true);
-          addHandleBar(nExtL, ancMid1, 0.92, true);
-          addHandleBar(nExtR, ancMid2, 0.92, true);
+          addHandleBar(curr[0], ancExtL, 1.0);
+          addHandleBar(curr[1], ancExtR, 1.0);
+          addHandleBar(curr[2], ancMidC, 0.95);
+          addHandleBar(curr[2], ancInC,  0.88);
+          addHandleBar(curr[0], ancMidC, 0.90);
+          addHandleBar(curr[1], ancMidC, 0.90);
         }
 
-        // Conexiones longitudinales y diagonales de viga cajón entre niveles
+        // Conexiones longitudinales y diagonales con el nivel anterior
         if (s > 0) {
-          const wPrev = (asaZInf + s - 1) / vertCells;
-          const tPrev = (s - 1) / pasos;
-          const pPrev = Math.sin(tPrev * Math.PI);
+          const prev = getHandleSectionNodes(s - 1);
 
-          const rExtP = rExtTotal + asaSaliente * Math.pow(pPrev, 0.72);
-          const rIntP = rExtTotal + (asaSaliente - 0.95) * Math.pow(pPrev, 0.85);
-          const yPrev = zBaseRed + wPrev * (zTopRed - zBaseRed);
+          addHandleBar(prev[0], curr[0], wStress);
+          addHandleBar(prev[1], curr[1], wStress);
+          addHandleBar(prev[2], curr[2], wStress);
 
-          const pExtL = new THREE.Vector3(rExtP * Math.cos(uIzq * Math.PI * 2), yPrev, rExtP * Math.sin(uIzq * Math.PI * 2));
-          const pExtR = new THREE.Vector3(rExtP * Math.cos(uDer * Math.PI * 2), yPrev, rExtP * Math.sin(uDer * Math.PI * 2));
-          const pInL  = new THREE.Vector3(rIntP * Math.cos(uC1  * Math.PI * 2), yPrev, rIntP * Math.sin(uC1  * Math.PI * 2));
-          const pInR  = new THREE.Vector3(rIntP * Math.cos(uC2  * Math.PI * 2), yPrev, rIntP * Math.sin(uC2  * Math.PI * 2));
-
-          // 4 cordones principales
-          addHandleBar(pExtL, nExtL, wStress, false);
-          addHandleBar(pExtR, nExtR, wStress, false);
-          addHandleBar(pInL,  nInL,  wStress, false);
-          addHandleBar(pInR,  nInR,  wStress, false);
-
-          // Diagonales en las 4 caras de la viga cajón
-          addHandleBar(pExtL, nExtR, wStress * 0.85, false);
-          addHandleBar(pExtR, nExtL, wStress * 0.85, false);
-          addHandleBar(pInL,  nInR,  wStress * 0.85, false);
-          addHandleBar(pInR,  nInL,  wStress * 0.85, false);
-          addHandleBar(pExtL, nInL,  wStress * 0.85, false);
-          addHandleBar(pInL,  nExtL, wStress * 0.85, false);
-          addHandleBar(pExtR, nInR,  wStress * 0.85, false);
-          addHandleBar(pInR,  nExtR, wStress * 0.85, false);
+          addHandleBar(prev[0], curr[1], wStress * 0.85);
+          addHandleBar(prev[1], curr[0], wStress * 0.85);
+          addHandleBar(prev[0], curr[2], wStress * 0.85);
+          addHandleBar(prev[2], curr[0], wStress * 0.85);
+          addHandleBar(prev[1], curr[2], wStress * 0.85);
+          addHandleBar(prev[2], curr[1], wStress * 0.85);
         }
       }
 
@@ -630,39 +663,82 @@
         clipShadows: true
       });
 
-      const coreCylGeo = new THREE.CylinderGeometry(GEOM.strutRadius, GEOM.strutRadius, 1, 7, 1);
+      const rCore = GEOM.grosorBarra * 0.5;
+      const coreCylGeo = new THREE.CylinderGeometry(rCore, rCore, 1, 7, 1);
       latticeInstancedMesh = new THREE.InstancedMesh(coreCylGeo, strutMat, latticeStruts.length);
       latticeInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mugGroup.add(latticeInstancedMesh);
 
-      // InstancedMesh de barras del asa reforzada (1.65 mm)
-      const handleCylGeo = new THREE.CylinderGeometry(GEOM.handleRadius, GEOM.handleRadius, 1, 8, 1);
+      // InstancedMesh de barras del asa (1.60 mm)
+      const rHandle = GEOM.grosorAsa * 0.5;
+      const handleCylGeo = new THREE.CylinderGeometry(rHandle, rHandle, 1, 8, 1);
       handleInstancedMesh = new THREE.InstancedMesh(handleCylGeo, strutMat, handleStruts.length);
       handleInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mugGroup.add(handleInstancedMesh);
 
-      // InstancedMesh de nodos
+      // InstancedMesh de nodos esféricos (radio exacto = grosorBarra / 2 = 0.62 mm)
       nodePoints = Array.from(nodeMap.values());
-      const nodeGeo = new THREE.SphereGeometry(GEOM.strutRadius * 1.32, 7, 7);
+      const nodeGeo = new THREE.SphereGeometry(rCore * 1.05, 7, 7);
       nodeInstancedMesh = new THREE.InstancedMesh(nodeGeo, strutMat, nodePoints.length);
       nodeInstancedMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mugGroup.add(nodeInstancedMesh);
 
-      // Plato visual de compresión axial
-      const plateGeo = new THREE.CylinderGeometry(rExtTotal + 0.45, rExtTotal + 0.45, 0.16, 64);
-      const plateMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
+      // 4. Guía visual ergonómica de 3 dedos dentro del claro libre (62 × 26 mm)
+      fingerGuideGroup = new THREE.Group();
+      const angCen = (GEOM.asaColCen / circCells) * Math.PI * 2;
+      const rClearCenter = rExtAcabado + 1.32;
+      const yClearCenter = zBaseRed + ((GEOM.asaZInf + GEOM.asaZSup) * 0.5 / vertCells) * (zTopRed - zBaseRed);
+
+      fingerGuideGroup.position.set(
+        rClearCenter * Math.cos(angCen),
+        yClearCenter,
+        rClearCenter * Math.sin(angCen)
+      );
+      fingerGuideGroup.rotation.y = -angCen;
+
+      const fingerMat = new THREE.MeshPhysicalMaterial({
+        color: 0x818cf8,
+        emissive: 0x312e81,
         transparent: true,
-        opacity: 0.25,
+        opacity: 0.38,
+        roughness: 0.25,
+        clippingPlanes: [clippingPlane]
+      });
+      const fingerEdgeMat = new THREE.LineBasicMaterial({
+        color: 0xa5b4fc,
+        transparent: true,
+        opacity: 0.75
+      });
+
+      // 3 cilindros horizontales de ~17 mm de diámetro representando índice, corazón y anular
+      const fingerOffsetsY = [1.85, 0.0, -1.85];
+      fingerOffsetsY.forEach(dy => {
+        const fGeo = new THREE.CylinderGeometry(0.84, 0.84, 2.8, 24);
+        fGeo.rotateX(Math.PI * 0.5);
+        const fMesh = new THREE.Mesh(fGeo, fingerMat);
+        fMesh.position.y = dy;
+        const fEdges = new THREE.LineSegments(new THREE.EdgesGeometry(fGeo, 28), fingerEdgeMat);
+        fMesh.add(fEdges);
+        fingerGuideGroup.add(fMesh);
+      });
+
+      mugGroup.add(fingerGuideGroup);
+
+      // Plato visual de compresión axial
+      const plateGeo = new THREE.CylinderGeometry(rExtAcabado + 0.4, rExtAcabado + 0.4, 0.16, 64);
+      const plateMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        transparent: true,
+        opacity: 0.28,
         roughness: 0.2,
         metalness: 0.8
       });
       axialPlateMesh = new THREE.Mesh(plateGeo, plateMat);
-      axialPlateMesh.position.y = GEOM.height + 0.15;
+      axialPlateMesh.position.y = GEOM.height + 0.14;
       axialPlateMesh.visible = false;
       mugGroup.add(axialPlateMesh);
 
-      // Indicador visual de tracción en el asa
+      // Vector visual de tracción en el asa
       const arrowGroup = new THREE.Group();
       const shaft = new THREE.Mesh(
         new THREE.CylinderGeometry(0.08, 0.08, 1.4, 12),
@@ -676,7 +752,8 @@
       tip.rotation.x = Math.PI;
       tip.position.y = -1.6;
       arrowGroup.add(shaft, tip);
-      arrowGroup.position.set(rExtTotal + asaSaliente + 0.2, GEOM.height * 0.5, 0.45);
+      const rArrow = rExtAcabado + GEOM.asaSaliente + 0.25;
+      arrowGroup.position.set(rArrow * Math.cos(angCen), yClearCenter, rArrow * Math.sin(angCen));
       arrowGroup.visible = false;
       handleLoadArrow = arrowGroup;
       mugGroup.add(handleLoadArrow);
@@ -685,35 +762,37 @@
     }
 
     /**
-     * Escala de color para mapa de calor de tensiones
+     * Mapa de calor de tensiones (verde -> amarillo -> rojo)
      */
     const heatColor = new THREE.Color();
     function getHeatColor(ratio) {
       const t = Math.max(0, Math.min(1, ratio));
-      if (t < 0.25) {
-        const k = t * 4;
-        heatColor.setRGB(0.14 * (1 - k) + 0.06 * k, 0.76 * (1 - k) + 0.85 * k, 0.96 * (1 - k) + 0.54 * k);
-      } else if (t < 0.65) {
-        const k = (t - 0.25) / 0.40;
-        heatColor.setRGB(0.06 + 0.90 * k, 0.85, 0.54 * (1 - k));
+      if (t < 0.02) {
+        // Estado reposo: verde esmeralda suave / cian claro
+        heatColor.setRGB(0.16, 0.82, 0.68);
+      } else if (t < 0.55) {
+        // Verde -> Amarillo
+        const k = t / 0.55;
+        heatColor.setRGB(0.12 + 0.84 * k, 0.85, 0.52 * (1 - k));
       } else {
-        const k = (t - 0.65) / 0.35;
+        // Amarillo -> Rojo
+        const k = (t - 0.55) / 0.45;
         heatColor.setRGB(0.96, 0.85 * (1 - k * 0.82), 0.08 * k);
       }
       return heatColor;
     }
 
     /**
-     * Actualiza deformaciones, colores de tensión y telemetría en tiempo real
+     * Actualiza deformación elástica, mapa de calor y métricas en tiempo real
      */
     function updateSimulation() {
       const mat = MATERIALS[currentMaterial];
       const axialRatio = axialLoadKg / mat.axialMaxKg;
       const handleRatio = handleLoadKg / mat.handleMaxKg;
 
-      const squash = Math.min(0.12, axialRatio * (currentMaterial === 'pla' ? 0.04 : 0.075));
+      const squash = Math.min(0.11, axialRatio * (currentMaterial === 'pla' ? 0.038 : 0.072));
       const bulge = squash * 0.35;
-      const handlePullDown = Math.min(0.45, handleRatio * (currentMaterial === 'pla' ? 0.14 : 0.26));
+      const handlePullDown = Math.min(0.42, handleRatio * (currentMaterial === 'pla' ? 0.13 : 0.24));
 
       const dummy = new THREE.Object3D();
       const up = new THREE.Vector3(0, 1, 0);
@@ -730,13 +809,12 @@
 
       function deformHandle(pt, out) {
         deformCore(pt, out);
-        // Desplazamiento vertical elástico proporcional a la distancia radial desde el cuerpo
-        const radialOut = Math.max(0, Math.hypot(pt.x, pt.z) - rExtTotal);
-        const leverFactor = radialOut / 3.0;
+        const radialOut = Math.max(0, Math.hypot(pt.x, pt.z) - rExtAcabado);
+        const leverFactor = radialOut / GEOM.asaSaliente;
         out.y -= handlePullDown * leverFactor;
       }
 
-      // 1. Barras del núcleo celular
+      // 1. Núcleo Octet-Truss
       for (let i = 0; i < latticeStruts.length; i++) {
         const s = latticeStruts[i];
         deformCore(s.p1, p1);
@@ -752,9 +830,9 @@
         dummy.updateMatrix();
         latticeInstancedMesh.setMatrixAt(i, dummy.matrix);
 
-        const boundary = 1.0 + 0.22 * Math.pow(Math.abs(s.heightRatio - 0.5) * 2, 2);
+        const boundary = 1.0 + 0.20 * Math.pow(Math.abs(s.heightRatio - 0.5) * 2, 2);
         const radial = 1.12 - 0.22 * s.layerRatio;
-        const coupledHandle = s.isHandleAnchorZone ? handleRatio * 0.65 : handleRatio * 0.12;
+        const coupledHandle = s.isHandleAnchorZone ? handleRatio * 0.62 : handleRatio * 0.10;
         const stress = Math.max(axialRatio * boundary * radial, coupledHandle);
 
         latticeInstancedMesh.setColorAt(i, getHeatColor(stress));
@@ -762,7 +840,7 @@
       latticeInstancedMesh.instanceMatrix.needsUpdate = true;
       if (latticeInstancedMesh.instanceColor) latticeInstancedMesh.instanceColor.needsUpdate = true;
 
-      // 2. Barras del asa reforzada
+      // 2. Asa V2.2
       for (let i = 0; i < handleStruts.length; i++) {
         const s = handleStruts[i];
         deformHandle(s.p1, p1);
@@ -778,7 +856,7 @@
         dummy.updateMatrix();
         handleInstancedMesh.setMatrixAt(i, dummy.matrix);
 
-        const stress = Math.max(handleRatio * s.weight, axialRatio * 0.35 * s.weight);
+        const stress = Math.max(handleRatio * s.weight, axialRatio * 0.30 * s.weight);
         handleInstancedMesh.setColorAt(i, getHeatColor(stress));
       }
       handleInstancedMesh.instanceMatrix.needsUpdate = true;
@@ -797,19 +875,19 @@
         nodeInstancedMesh.setMatrixAt(i, dummy.matrix);
 
         const stress = n.isHandle
-          ? Math.max(handleRatio * n.weight, axialRatio * 0.35)
-          : Math.max(axialRatio, handleRatio * 0.25);
+          ? Math.max(handleRatio * n.weight, axialRatio * 0.30)
+          : Math.max(axialRatio, handleRatio * 0.22);
         nodeInstancedMesh.setColorAt(i, getHeatColor(stress));
       }
       nodeInstancedMesh.instanceMatrix.needsUpdate = true;
       if (nodeInstancedMesh.instanceColor) nodeInstancedMesh.instanceColor.needsUpdate = true;
 
-      // 4. Vaso interior y vectores de carga
+      // 4. Vaso interior y flechas
       linerMesh.scale.set(1 + bulge * 0.45, 1 - squash, 1 + bulge * 0.45);
 
       if (axialLoadKg > 0) {
         axialPlateMesh.visible = true;
-        axialPlateMesh.position.y = GEOM.height * (1 - squash) + 0.15;
+        axialPlateMesh.position.y = GEOM.height * (1 - squash) + 0.14;
         axialPlateMesh.material.color.copy(getHeatColor(axialRatio));
       } else {
         axialPlateMesh.visible = false;
@@ -817,69 +895,75 @@
 
       if (handleLoadKg > 0) {
         handleLoadArrow.visible = true;
-        handleLoadArrow.position.y = GEOM.height * 0.5 - handlePullDown;
       } else {
         handleLoadArrow.visible = false;
       }
 
       // 5. Telemetría
-      const extraSkirtMass = Math.round((skirtHeightMm / 16) * 10);
+      const extraSkirtMass = Math.round((skirtHeightMm / 15) * 10);
       document.getElementById('stat-axial-max').textContent = `~${mat.axialMaxKg} kg`;
       document.getElementById('stat-handle-max').textContent = `~${mat.handleMaxKg} kg`;
       document.getElementById('stat-mass').textContent = `${mat.baseMassGrams + extraSkirtMass} g`;
-
-      const maxStressRatio = Math.max(axialRatio, handleRatio);
-      const fosEl = document.getElementById('stat-fos');
-      if (maxStressRatio <= 0.001) {
-        fosEl.textContent = '∞ (Reposo)';
-        fosEl.className = 'text-xs sm:text-base font-bold text-sky-400 font-mono';
-      } else {
-        const fos = 1 / maxStressRatio;
-        fosEl.textContent = `${fos.toFixed(2)}x`;
-        if (fos >= 1.5) {
-          fosEl.className = 'text-xs sm:text-base font-bold text-emerald-400 font-mono';
-        } else if (fos >= 1.0) {
-          fosEl.className = 'text-xs sm:text-base font-bold text-amber-400 font-mono';
-        } else {
-          fosEl.textContent = `${fos.toFixed(2)}x (Fallo)`;
-          fosEl.className = 'text-xs sm:text-base font-bold text-rose-500 font-mono';
-        }
-      }
     }
 
     /**
-     * Genera y descarga el código fuente OpenSCAD V2 parametrizado con el faldón actual
+     * Anima suavemente la cámara hacia una vista de inspección
      */
-    function downloadOpenScadV2() {
+    function flyCameraTo(targetPos, camPos) {
+      isAutoRotating = false;
+      controls.autoRotate = false;
+      document.getElementById('rotate-indicator').classList.remove('bg-sky-400');
+      document.getElementById('rotate-indicator').classList.add('bg-slate-600');
+
+      cameraAnim = {
+        startTarget: controls.target.clone(),
+        endTarget: targetPos.clone(),
+        startCam: camera.position.clone(),
+        endCam: camPos.clone(),
+        progress: 0
+      };
+    }
+
+    /**
+     * Genera y descarga el archivo exacto taza_octet_v2_2_labio_limpio.scad
+     */
+    function downloadOpenScadV22() {
       const scadSource = `// =========================================================================
-// TAZA ESTRUCTURAL OCTET-TRUSS V2 — ASA REFORZADA + FALDÓN LABIAL EXTERIOR
-// Generado desde Simulador 3D Interactivo (Faldón exterior: ${skirtHeightMm} mm)
+// TAZA ESTRUCTURAL OCTET-TRUSS V2.2 — LABIO Y FALDÓN EXTERIOR 100% LISOS
+// Corrige cualquier protrusión de nodos en el borde superior y faldón labial
 // =========================================================================
 
+// --- 1. Dimensiones principales (mm) ---
 r_int          = 36.0;   // Radio interior (72 mm diámetro)
-altura         = 96.0;   // Altura total de la taza
+altura         = 98.0;   // Altura total de la taza
 grosor_piel    = 1.4;    // Vaso interior estanco y fondo
 grosor_barra   = 1.24;   // Diámetro de los tubitos de la red principal
 faldon_ext_h   = ${skirtHeightMm.toFixed(1)};   // Altura de la banda lisa exterior para el labio (mm)
-grosor_faldon  = 1.3;    // Espesor de la piel exterior lisa
+grosor_faldon  = 1.5;    // Espesor de la piel exterior lisa
 
+// --- 2. Parámetros de la celosía de 3 capas ---
 celdas_circ    = 32;     // Columnas alrededor del perímetro
 capas_rad      = 3;      // 3 pisos radiales de celdas
-celdas_alt     = 13;     // Pisos verticales
+celdas_alt     = 14;     // Pisos verticales
 espesor_red    = 11.4;   // Espesor total del núcleo celular (3.8 mm/capa)
 
-asa_col_ini    = 0;      // Columna angular donde nace el asa
-asa_col_span   = 3;      // Envergadura ampliada a 3 columnas
-asa_z_inf      = 2;      // Piso vertical inferior de anclaje
-asa_z_sup      = 10;     // Piso vertical superior
-asa_saliente   = 30.0;   // Proyección radial hacia fuera (mm)
-grosor_asa     = 1.65;   // Barras principales del asa sobredimensionadas (+33%)
+// --- 3. Parámetros del asa ergonómica (3 dedos + sección estrecha) ---
+asa_col_cen    = 1.5;    // Eje central angular del asa
+asa_z_inf      = 1;      // Piso inferior de anclaje
+asa_z_sup      = 11;     // Piso superior de anclaje (bajo el faldón)
+asa_saliente   = 34.0;   // Proyección radial hacia fuera
+ancho_agarre   = 11.5;   // Ancho ergonómico estrecho en la zona de los dedos (mm)
+fondo_agarre   = 8.5;    // Profundidad radial del perfil del asa (mm)
+grosor_asa     = 1.60;   // Cordones principales del asa
 
-r_base_red  = r_int + grosor_piel - 0.3;
-z_base_red  = grosor_piel;
-z_top_red   = altura - 4.0;
-r_ext_total = r_base_red + espesor_red;
+// --- Cálculos derivados con holguras de seguridad para el faldón ---
+r_base_red     = r_int + grosor_piel - 0.35;
+z_base_red     = grosor_piel;
+z_top_red      = altura - 5.2; // Más bajo para que ninguna esfera asome por arriba
+r_eje_ext      = r_base_red + espesor_red;
+r_ext_acabado  = r_eje_ext + (grosor_barra / 2) + 0.55; // Cubre 100% los nodos exteriores
 
+// --- Función de mapeo cilíndrico conforme (u, v, w -> [x, y, z]) ---
 function map_cyl(u, v, w) = 
     let(
         ang = u * 360,
@@ -888,6 +972,7 @@ function map_cyl(u, v, w) =
     )
     [r * cos(ang), r * sin(ang), z];
 
+// --- Módulo para barra tubular entre dos puntos ---
 module barra(p1, p2, d = grosor_barra) {
     hull() {
         translate(p1) sphere(d = d, $fn = 10);
@@ -895,25 +980,37 @@ module barra(p1, p2, d = grosor_barra) {
     }
 }
 
+// 1. Vaso interior estanco + base sólida
 module vaso_interior() {
     difference() {
-        cylinder(h = altura - 2.0, r = r_int + grosor_piel, $fn = 120);
+        cylinder(h = altura - 2.2, r = r_int + grosor_piel, $fn = 120);
         translate([0, 0, grosor_piel])
             cylinder(h = altura, r = r_int, $fn = 120);
     }
 }
 
+// 2. Núcleo celular de 3 capas (Octet-Truss cilíndrico)
 module nucleo_celular() {
     for (i = [0 : celdas_circ - 1]) {
-        u0 = i / celdas_circ; u1 = (i + 1) / celdas_circ; um = (i + 0.5) / celdas_circ;
+        u0 = i / celdas_circ;
+        u1 = (i + 1) / celdas_circ;
+        um = (i + 0.5) / celdas_circ;
+        
         for (j = [0 : capas_rad - 1]) {
-            v0 = j / capas_rad; v1 = (j + 1) / capas_rad; vm = (j + 0.5) / capas_rad;
+            v0 = j / capas_rad;
+            v1 = (j + 1) / capas_rad;
+            vm = (j + 0.5) / capas_rad;
+            
             for (k = [0 : celdas_alt - 1]) {
-                w0 = k / celdas_alt; w1 = (k + 1) / celdas_alt; wm = (k + 0.5) / celdas_alt;
+                w0 = k / celdas_alt;
+                w1 = (k + 1) / celdas_alt;
+                wm = (k + 0.5) / celdas_alt;
+                
                 p000 = map_cyl(u0, v0, w0); p100 = map_cyl(u1, v0, w0);
                 p010 = map_cyl(u0, v1, w0); p110 = map_cyl(u1, v1, w0);
                 p001 = map_cyl(u0, v0, w1); p101 = map_cyl(u1, v0, w1);
                 p011 = map_cyl(u0, v1, w1); p111 = map_cyl(u1, v1, w1);
+                
                 c_bot = map_cyl(um, vm, w0); c_top = map_cyl(um, vm, w1);
                 c_in  = map_cyl(um, v0, wm); c_out = map_cyl(um, v1, wm);
                 c_l   = map_cyl(u0, vm, wm); c_r   = map_cyl(u1, vm, wm);
@@ -922,6 +1019,7 @@ module nucleo_celular() {
                 barra(p010, c_out); barra(p110, c_out); barra(p011, c_out); barra(p111, c_out);
                 barra(p000, c_l);   barra(p010, c_l);   barra(p001, c_l);   barra(p011, c_l);
                 barra(p100, c_r);   barra(p110, c_r);   barra(p101, c_r);   barra(p111, c_r);
+
                 barra(c_in, c_bot); barra(c_out, c_bot); barra(c_l, c_bot); barra(c_r, c_bot);
                 barra(c_in, c_top); barra(c_out, c_top); barra(c_l, c_top); barra(c_r, c_top);
             }
@@ -929,116 +1027,130 @@ module nucleo_celular() {
     }
 }
 
+// 3. Labio superior redondeado + faldón exterior 100% liso (sin asomos de malla)
 module labio_y_faldon_exterior() {
-    r_medio     = (r_int + r_ext_total) / 2;
-    ancho_labio = r_ext_total - r_int;
-    z_inicio_faldon = altura - 2.2 - faldon_ext_h;
+    r_medio         = (r_int + r_ext_acabado) / 2;
+    ancho_labio     = r_ext_acabado - r_int;
+    z_inicio_faldon = altura - 2.4 - faldon_ext_h;
+    
     union() {
-        translate([0, 0, z_top_red - 0.5])
+        // Tapa anular sólida que sella por completo la parte superior de la malla
+        translate([0, 0, z_top_red - 0.4])
             difference() {
-                cylinder(h = 2.5, r = r_ext_total, $fn = 120);
-                translate([0, 0, -0.5]) cylinder(h = 3.5, r = r_int, $fn = 120);
+                cylinder(h = (altura - 2.4) - (z_top_red - 0.4), r = r_ext_acabado, $fn = 120);
+                translate([0, 0, -0.5])
+                    cylinder(h = 6.0, r = r_int, $fn = 120);
             }
-        translate([0, 0, altura - 2.2])
+            
+        // Aro redondeado superior continuo para apoyar ambos labios
+        translate([0, 0, altura - 2.4])
             rotate_extrude($fn = 120)
                 translate([r_medio, 0, 0])
-                    scale([ancho_labio / 4.4, 1.0]) circle(r = 2.2, $fn = 36);
+                    scale([ancho_labio / 4.8, 1.0])
+                        circle(r = 2.4, $fn = 40);
+                        
         if (faldon_ext_h > 0.5) {
+            // Faldón exterior liso envolvente (radio exterior r_ext_acabado)
             translate([0, 0, z_inicio_faldon])
                 difference() {
-                    cylinder(h = faldon_ext_h, r = r_ext_total + 0.35, $fn = 120);
+                    cylinder(h = faldon_ext_h, r = r_ext_acabado, $fn = 120);
                     translate([0, 0, -0.5])
-                        cylinder(h = faldon_ext_h + 1.0, r = r_ext_total - grosor_faldon + 0.35, $fn = 120);
+                        cylinder(h = faldon_ext_h + 1.0, r = r_ext_acabado - grosor_faldon, $fn = 120);
                 }
+                
+            // Chaflán redondeado suave en el borde inferior del faldón
             translate([0, 0, z_inicio_faldon])
                 rotate_extrude($fn = 120)
-                    translate([r_ext_total - 0.2, 0, 0]) circle(r = 0.65, $fn = 20);
+                    translate([r_ext_acabado - (grosor_faldon / 2), 0, 0])
+                        circle(r = grosor_faldon / 2, $fn = 24);
         }
     }
 }
 
-module asa_reforzada() {
+// 4. Asa espacial ergonómica (3 dedos + sección estrecha)
+module asa_ergonomica_3dedos() {
     pasos = asa_z_sup - asa_z_inf;
-    u_izq = asa_col_ini / celdas_circ;
-    u_der = (asa_col_ini + asa_col_span) / celdas_circ;
-    u_c1  = (asa_col_ini + 1) / celdas_circ;
-    u_c2  = (asa_col_ini + 2) / celdas_circ;
+    ang_cen = (asa_col_cen / celdas_circ) * 360;
+    
+    function nodos_asa(s) =
+        let(
+            w = (asa_z_inf + s) / celdas_alt,
+            t = s / pasos,
+            perfil = pow(sin(t * 180), 0.42),
+            factor_ancho = 1.0 + 0.55 * pow(cos((t - 0.5) * 180), 4),
+            semi_ancho = (ancho_agarre * factor_ancho) / 2,
+            r_ext = r_ext_acabado + asa_saliente * perfil,
+            r_in  = r_ext_acabado + (asa_saliente - fondo_agarre) * pow(sin(t * 180), 0.52),
+            z = z_base_red + w * (z_top_red - z_base_red),
+            dx_ext = r_ext * cos(ang_cen),
+            dy_ext = r_ext * sin(ang_cen),
+            dx_in  = r_in  * cos(ang_cen),
+            dy_in  = r_in  * sin(ang_cen),
+            nx = -sin(ang_cen),
+            ny =  cos(ang_cen)
+        )
+        [
+            [dx_ext + nx * semi_ancho, dy_ext + ny * semi_ancho, z],
+            [dx_ext - nx * semi_ancho, dy_ext - ny * semi_ancho, z],
+            [dx_in,                    dy_in,                    z]
+        ];
+
     for (s = [0 : pasos]) {
+        curr = nodos_asa(s);
         w_curr = (asa_z_inf + s) / celdas_alt;
-        t = s / pasos;
-        perfil = sin(t * 180);
-        r_ext_asa = r_ext_total + asa_saliente * pow(perfil, 0.72);
-        r_int_asa = r_ext_total + (asa_saliente - 9.5) * pow(perfil, 0.85);
-        z_curr = z_base_red + w_curr * (z_top_red - z_base_red);
-        n_ext_l = [r_ext_asa * cos(u_izq * 360), r_ext_asa * sin(u_izq * 360), z_curr];
-        n_ext_r = [r_ext_asa * cos(u_der * 360), r_ext_asa * sin(u_der * 360), z_curr];
-        n_in_l  = [r_int_asa * cos(u_c1  * 360), r_int_asa * sin(u_c1  * 360), z_curr];
-        n_in_r  = [r_int_asa * cos(u_c2  * 360), r_int_asa * sin(u_c2  * 360), z_curr];
-
-        barra(n_ext_l, n_ext_r, grosor_asa);
-        barra(n_in_l,  n_in_r,  grosor_asa);
-        barra(n_ext_l, n_in_l,  grosor_asa * 0.95);
-        barra(n_ext_r, n_in_r,  grosor_asa * 0.95);
-        barra(n_ext_l, n_in_r,  grosor_barra);
-        barra(n_ext_r, n_in_l,  grosor_barra);
-
-        if (s <= 2 || s >= pasos - 2) {
+        
+        barra(curr[0], curr[1], grosor_asa);
+        barra(curr[0], curr[2], grosor_asa * 0.95);
+        barra(curr[1], curr[2], grosor_asa * 0.95);
+        
+        if (s <= 1 || s >= pasos - 1) {
+            u_izq = (asa_col_cen - 1.0) / celdas_circ;
+            u_der = (asa_col_cen + 1.0) / celdas_circ;
+            u_cen = asa_col_cen / celdas_circ;
+            
             anc_ext_l = map_cyl(u_izq, 1.0,  w_curr);
             anc_ext_r = map_cyl(u_der, 1.0,  w_curr);
-            anc_mid_1 = map_cyl(u_c1,  0.66, w_curr);
-            anc_mid_2 = map_cyl(u_c2,  0.66, w_curr);
-            anc_in_1  = map_cyl(u_c1,  0.33, w_curr);
-            anc_in_2  = map_cyl(u_c2,  0.33, w_curr);
-            barra(n_ext_l, anc_ext_l, grosor_asa);
-            barra(n_ext_r, anc_ext_r, grosor_asa);
-            barra(n_in_l,  anc_mid_1, grosor_asa);
-            barra(n_in_r,  anc_mid_2, grosor_asa);
-            barra(n_in_l,  anc_in_1,  grosor_barra * 1.15);
-            barra(n_in_r,  anc_in_2,  grosor_barra * 1.15);
-            barra(n_ext_l, anc_mid_1, grosor_barra * 1.15);
-            barra(n_ext_r, anc_mid_2, grosor_barra * 1.15);
+            anc_mid_c = map_cyl(u_cen, 0.66, w_curr);
+            anc_in_c  = map_cyl(u_cen, 0.33, w_curr);
+            
+            barra(curr[0], anc_ext_l, grosor_asa);
+            barra(curr[1], anc_ext_r, grosor_asa);
+            barra(curr[2], anc_mid_c, grosor_asa);
+            barra(curr[2], anc_in_c,  grosor_barra * 1.15);
+            barra(curr[0], anc_mid_c, grosor_barra * 1.15);
+            barra(curr[1], anc_mid_c, grosor_barra * 1.15);
         }
-
+        
         if (s > 0) {
-            w_prev = (asa_z_inf + s - 1) / celdas_alt;
-            t_prev = (s - 1) / pasos;
-            p_prev = sin(t_prev * 180);
-            r_ext_p = r_ext_total + asa_saliente * pow(p_prev, 0.72);
-            r_int_p = r_ext_total + (asa_saliente - 9.5) * pow(p_prev, 0.85);
-            z_prev = z_base_red + w_prev * (z_top_red - z_base_red);
-            p_ext_l = [r_ext_p * cos(u_izq * 360), r_ext_p * sin(u_izq * 360), z_prev];
-            p_ext_r = [r_ext_p * cos(u_der * 360), r_ext_p * sin(u_der * 360), z_prev];
-            p_in_l  = [r_int_p * cos(u_c1  * 360), r_int_p * sin(u_c1  * 360), z_prev];
-            p_in_r  = [r_int_p * cos(u_c2  * 360), r_int_p * sin(u_c2  * 360), z_prev];
-
-            barra(p_ext_l, n_ext_l, grosor_asa);
-            barra(p_ext_r, n_ext_r, grosor_asa);
-            barra(p_in_l,  n_in_l,  grosor_asa);
-            barra(p_in_r,  n_in_r,  grosor_asa);
-            barra(p_ext_l, n_ext_r, grosor_barra);
-            barra(p_ext_r, n_ext_l, grosor_barra);
-            barra(p_in_l,  n_in_r,  grosor_barra);
-            barra(p_in_r,  n_in_l,  grosor_barra);
-            barra(p_ext_l, n_in_l,  grosor_barra);
-            barra(p_in_l,  n_ext_l, grosor_barra);
-            barra(p_ext_r, n_in_r,  grosor_barra);
-            barra(p_in_r,  n_ext_r, grosor_barra);
+            prev = nodos_asa(s - 1);
+            
+            barra(prev[0], curr[0], grosor_asa);
+            barra(prev[1], curr[1], grosor_asa);
+            barra(prev[2], curr[2], grosor_asa);
+            
+            barra(prev[0], curr[1], grosor_barra);
+            barra(prev[1], curr[0], grosor_barra);
+            barra(prev[0], curr[2], grosor_barra);
+            barra(prev[2], curr[0], grosor_barra);
+            barra(prev[1], curr[2], grosor_barra);
+            barra(prev[2], curr[1], grosor_barra);
         }
     }
 }
 
+// --- Ensamblaje final ---
 union() {
     vaso_interior();
     nucleo_celular();
     labio_y_faldon_exterior();
-    asa_reforzada();
+    asa_ergonomica_3dedos();
 }
 `;
       const blob = new Blob([scadSource], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'taza_octet_v2_reforzada.scad';
+      a.download = 'taza_octet_v2_2_labio_limpio.scad';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1050,7 +1162,7 @@ union() {
     }
 
     /**
-     * Inicializa la escena Three.js
+     * Inicializa escena Three.js
      */
     function initScene() {
       const container = document.getElementById('canvas-container');
@@ -1060,7 +1172,7 @@ union() {
       scene.fog = new THREE.FogExp2(0x050912, 0.02);
 
       camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(11.8, 6.4, 13.8);
+      camera.position.set(12.2, 6.2, 14.2);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1073,14 +1185,14 @@ union() {
       controls.dampingFactor = 0.06;
       controls.autoRotate = isAutoRotating;
       controls.autoRotateSpeed = 1.2;
-      controls.minDistance = 6.0;
+      controls.minDistance = 4.5;
       controls.maxDistance = 32.0;
       controls.target.set(0.9, 0, 0);
 
-      // Plano de corte transversal en Z
+      // Plano de corte transversal en Z (0% = sin corte, 50% = plano medio Z = 0)
       clippingPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 12);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.68));
 
       const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
       keyLight.position.set(12, 18, 14);
@@ -1098,17 +1210,36 @@ union() {
       gridHelper.position.y = -GEOM.height * 0.5 - 0.02;
       scene.add(gridHelper);
 
-      buildMugV2();
+      buildMugV22();
     }
 
     /**
-     * Configura todos los eventos de interfaz
+     * Configura controles de interfaz
      */
     function setupUI() {
       const toggleUiBtn = document.getElementById('toggle-ui-btn');
       const controlsPanel = document.getElementById('controls-panel');
       toggleUiBtn.addEventListener('click', () => {
         controlsPanel.classList.toggle('hidden');
+      });
+
+      // Vistas de inspección rápida
+      document.getElementById('inspect-lip-btn').addEventListener('click', () => {
+        flyCameraTo(
+          new THREE.Vector3(0, 3.8, 0),
+          new THREE.Vector3(6.8, 7.6, 8.2)
+        );
+      });
+
+      document.getElementById('inspect-handle-btn').addEventListener('click', () => {
+        flyCameraTo(
+          new THREE.Vector3(4.5, -0.3, 1.3),
+          new THREE.Vector3(5.8, 0.2, 11.8)
+        );
+      });
+
+      document.getElementById('toggle-fingers').addEventListener('change', e => {
+        fingerGuideGroup.visible = e.target.checked;
       });
 
       // Selector de material
@@ -1147,7 +1278,7 @@ union() {
         updateSimulation();
       });
 
-      // Carga axial
+      // Carga vertical
       const axialSlider = document.getElementById('axial-slider');
       const axialValue = document.getElementById('axial-value');
       axialSlider.addEventListener('input', e => {
@@ -1156,7 +1287,7 @@ union() {
         updateSimulation();
       });
 
-      // Carga tracción en asa
+      // Tracción en asa
       const handleLoadSlider = document.getElementById('handle-load-slider');
       const handleLoadValue = document.getElementById('handle-load-value');
       handleLoadSlider.addEventListener('input', e => {
@@ -1178,22 +1309,22 @@ union() {
         });
       });
 
-      // Corte transversal
+      // Corte transversal (0% a 50% exacto hasta el plano medio Z = 0)
       const clipSlider = document.getElementById('clip-slider');
       const clipValue = document.getElementById('clip-value');
       clipSlider.addEventListener('input', e => {
         const val = parseInt(e.target.value, 10);
         if (val === 0) {
           clippingPlane.constant = 12;
-          clipValue.textContent = 'Completa';
+          clipValue.textContent = '0% (Completa)';
         } else {
-          // Corta desde Z = +5.2 hasta Z = -4.2 mostrando exactamente el plano del asa y el faldón
-          clippingPlane.constant = 5.2 - (val / 100) * 9.4;
+          // De Z = +5.2 (borde exterior) hasta Z = 0.0 (50% corte diametral)
+          clippingPlane.constant = 5.2 * (1 - val / 50);
           clipValue.textContent = `${val}% Corte`;
         }
       });
 
-      // Toggles de subconjuntos
+      // Toggles de capas
       document.getElementById('toggle-liner').addEventListener('change', e => {
         linerMesh.visible = e.target.checked;
       });
@@ -1204,10 +1335,10 @@ union() {
         handleInstancedMesh.visible = e.target.checked;
       });
 
-      // Descarga de .scad
-      document.getElementById('download-scad-btn').addEventListener('click', downloadOpenScadV2);
+      // Descarga del .scad
+      document.getElementById('download-scad-btn').addEventListener('click', downloadOpenScadV22);
 
-      // Auto-rotación
+      // Auto-rotar
       const autoRotateBtn = document.getElementById('auto-rotate-btn');
       const rotateIndicator = document.getElementById('rotate-indicator');
       autoRotateBtn.addEventListener('click', () => {
@@ -1219,9 +1350,10 @@ union() {
 
       // Centrar cámara
       document.getElementById('reset-camera-btn').addEventListener('click', () => {
-        controls.target.set(0.9, 0, 0);
-        camera.position.set(11.8, 6.4, 13.8);
-        controls.update();
+        flyCameraTo(
+          new THREE.Vector3(0.9, 0, 0),
+          new THREE.Vector3(12.2, 6.2, 14.2)
+        );
       });
 
       window.addEventListener('resize', () => {
@@ -1233,6 +1365,16 @@ union() {
 
     function animate() {
       requestAnimationFrame(animate);
+
+      if (cameraAnim) {
+        cameraAnim.progress += 0.06;
+        const t = Math.min(1, cameraAnim.progress);
+        const ease = 1 - Math.pow(1 - t, 3);
+        controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, ease);
+        camera.position.lerpVectors(cameraAnim.startCam, cameraAnim.endCam, ease);
+        if (t >= 1) cameraAnim = null;
+      }
+
       controls.update();
       renderer.render(scene, camera);
     }
